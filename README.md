@@ -8,7 +8,7 @@
 
 Aplikasi ini menyediakan fitur pengelolaan jadwal, target, serta riwayat olahraga berdasarkan jenis, tanggal, durasi, dan intensitas. Data aktivitas disimpan dalam database dan ditampilkan dalam bentuk riwayat serta statistik perkembangan untuk membantu pengguna membangun kebiasaan olahraga yang lebih teratur.
 
-Aplikasi ini direncanakan dikembangkan menggunakan **Kotlin dan Jetpack Compose** sebagai project akhir mata kuliah Pengembangan Aplikasi Mobile (PAM) 2026.
+Aplikasi ini dikembangkan menggunakan **Kotlin dan Jetpack Compose** sebagai project akhir mata kuliah Pengembangan Aplikasi Mobile (PAM) 2026.
 
 ## Informasi Project
 
@@ -21,6 +21,7 @@ Aplikasi ini direncanakan dikembangkan menggunakan **Kotlin dan Jetpack Compose*
 | Bahasa Pemrograman | Kotlin |
 | UI Framework | Jetpack Compose |
 | Arsitektur | MVVM |
+| Backend | Node.js & Express.js |
 | Database | MySQL |
 
 ## Identitas Mahasiswa
@@ -31,16 +32,19 @@ Aplikasi ini direncanakan dikembangkan menggunakan **Kotlin dan Jetpack Compose*
 | NIM | 20240140139 |
 | Mata Kuliah | Pengembangan Aplikasi Mobile (PAM) |
 
-## Teknologi yang Direncanakan
+## Teknologi yang Digunakan
 
 - **Kotlin** — Bahasa pemrograman aplikasi Android.
 - **Jetpack Compose** — Pengembangan antarmuka aplikasi.
-- **MVVM & Navigator Compose** — Arsitektur dan navigasi aplikasi.
-- **REST API & MySQL** — Komunikasi dan penyimpanan data.
-- **JWT & Refresh Token** — Autentikasi dan pengelolaan sesi pengguna.
+- **MVVM** — Arsitektur pemisahan tampilan dan logika aplikasi.
+- **Navigation Compose** — Navigasi antarlayar aplikasi.
+- **Retrofit** — Komunikasi HTTP antara aplikasi Android dan backend.
+- **Gson** — Konversi data JSON ke objek Kotlin.
+- **Kotlin Coroutines** — Penanganan proses asynchronous.
+- **Node.js & Express.js** — Pengembangan backend REST API.
+- **MySQL** — Penyimpanan data relasional.
+- **JWT (JSON Web Token)** — Autentikasi pengguna.
 - **Local File Storage** — Penyimpanan dan pembacaan file lokal.
-
-Seluruh teknologi tersebut masih dalam tahap perencanaan dan akan diimplementasikan selama proses pengembangan.
 
 ## Fitur Utama yang Direncanakan
 
@@ -61,49 +65,54 @@ Seluruh teknologi tersebut masih dalam tahap perencanaan dan akan diimplementasi
 - Melihat statistik perkembangan olahraga.
 - Mengelola profil pengguna.
 
-Seluruh fitur di atas merupakan rencana pengembangan dan belum diimplementasikan.
+Seluruh fitur dikembangkan secara bertahap berdasarkan kebutuhan yang telah ditentukan dalam dokumen SRS.
 
 ## Progress Pengembangan
 
-### Penyusunan Software Requirements Specification (SRS)
+### 1. Penyusunan Software Requirements Specification (SRS)
 
-**Status: In Progress**
+**Periode: 14 Desember 2026**
+
+**Status: Completed**
 
 Pada tahap ini dilakukan analisis kebutuhan dan penyusunan dokumen **Software Requirements Specification (SRS)** sebagai dasar perancangan dan pengembangan aplikasi FitTrack.
 
-Dokumen SRS direncanakan mencakup:
+Kegiatan yang dilakukan:
 
-1. **Introduction** — Tujuan dan ruang lingkup aplikasi.
-2. **Overall Description** — Gambaran umum sistem, fitur, dan pengguna.
-3. **System Features** — Kebutuhan fungsional dan alur sistem.
-4. **External Interface Requirements** — Kebutuhan antarmuka dan integrasi.
-5. **Other Nonfunctional Requirements** — Performa, keamanan, dan kualitas aplikasi.
-6. **Other Requirements** — Kebutuhan tambahan sistem.
-7. **Appendix A: Glossary** — Istilah dalam dokumen.
-8. **Appendix B: Analysis Models** — Model analisis sistem seperti Use Case Diagram, Activity Diagram, dan ERD.
-9. **Appendix C: Issues List** — Catatan isu dan keputusan pengembangan.
+1. **Identifikasi Konsep Aplikasi** — Menentukan tujuan, ruang lingkup, dan fungsi utama aplikasi FitTrack.
+2. **Identifikasi Pengguna** — Menentukan dua jenis pengguna, yaitu Admin dan User, beserta hak akses masing-masing.
+3. **Analisis Kebutuhan Fungsional** — Mengidentifikasi fitur autentikasi, dashboard, pengelolaan kategori, olahraga, aktivitas, jadwal, target, riwayat, statistik, dan profil.
+4. **Analisis Kebutuhan Nonfungsional** — Menentukan kebutuhan performa, keamanan, keandalan, dan kemudahan penggunaan aplikasi.
+5. **Perancangan Teknologi** — Menentukan Kotlin, Jetpack Compose, MVVM, REST API, MySQL, dan JWT.
+6. **Perancangan Entitas Data** — Mengidentifikasi enam entitas utama, yaitu `users`, `kategori_olahraga`, `olahraga`, `aktivitas_olahraga`, `jadwal_olahraga`, dan `target_olahraga`.
+7. **Penyusunan Dokumen SRS** — Menyusun spesifikasi kebutuhan sistem sebagai pedoman implementasi aplikasi.
 
-### Ringkasan Progress
+**Hasil:** Dokumen Software Requirements Specification (SRS) FitTrack selesai disusun dan digunakan sebagai acuan pengembangan.
 
-| **Pertemuan** | **Kegiatan** | **Status** |
-|---|---|---|
-| 9 | Analisis kebutuhan dan penyusunan SRS | In Progress |
-| 10 | Perancangan sistem dan database | Not Started |
-| 11 | Perancangan UI/UX aplikasi | Not Started |
-| 12 | Pengembangan backend dan REST API | Not Started |
-| 13 | Implementasi autentikasi dan fitur utama | Not Started |
-| 14 | Integrasi aplikasi dan database | Not Started |
-| 15 | Pengujian dan perbaikan aplikasi | Not Started |
-| 16 | Finalisasi dan presentasi project | Not Started |
+### 2. Perancangan Database dan Pengembangan Backend REST API
 
-*Status progress akan diperbarui sesuai dengan perkembangan pengerjaan setiap pertemuan.*
+**Periode: 15–16 Desember 2026**
 
-## Dokumentasi
+**Status: Completed**
 
-Dokumentasi project FitTrack akan mencakup dokumen Software Requirements Specification (SRS), rancangan sistem, ERD, Use Case Diagram, Activity Diagram, desain antarmuka, serta dokumentasi implementasi dan pengujian aplikasi.
+Tahap ini berfokus pada pembangunan backend menggunakan **Node.js, Express.js, dan MySQL** untuk menyediakan layanan REST API yang akan digunakan oleh aplikasi Android.
 
-## Status Project
+Kegiatan yang dilakukan:
 
-**Project Status: In Progress**
+1. **Inisialisasi Backend** — Membuat struktur project backend menggunakan Node.js dan Express.js.
+2. **Konfigurasi Database MySQL** — Membuat dan menghubungkan database `fittrack_db` dengan backend.
+3. **Health Check API** — Membuat endpoint `/health` untuk memeriksa status server dan koneksi database.
+4. **Implementasi Autentikasi** — Mengembangkan endpoint registrasi, login, dan pemeriksaan identitas pengguna melalui `/auth/register`, `/auth/login`, dan `/auth/me`.
+5. **Implementasi JWT** — Menggunakan JSON Web Token sebagai mekanisme autentikasi pengguna.
+6. **Category Management** — Mengembangkan operasi Create, Read, Update, Delete, dan Search (CRUDS) untuk kategori olahraga.
+7. **Role-Based Authorization** — Menerapkan dan menguji pembatasan akses berdasarkan role Admin pada pengelolaan kategori.
+8. **Sport Management** — Mengembangkan operasi CRUDS untuk pengelolaan data olahraga.
+9. **Pengujian REST API** — Melakukan pengujian endpoint menggunakan Postman untuk memastikan proses komunikasi dan pengelolaan data berjalan dengan baik.
 
-Pengembangan FitTrack dilakukan secara bertahap sesuai dengan pedoman Project Akhir PAM 2026. Setiap perkembangan akan dicatat melalui commit dan pembaruan README pada repository GitHub.
+**Hasil:** Backend berhasil terhubung dengan database MySQL. Endpoint health check, autentikasi, pengelolaan kategori, dan pengelolaan data olahraga telah dikembangkan serta diuji.
+
+### 3. Inisialisasi Android dan Integrasi dengan Backend
+
+**Periode: 17 Desember 2026**
+
+**Status: Completed**
