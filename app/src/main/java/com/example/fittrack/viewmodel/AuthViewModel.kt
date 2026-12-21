@@ -1,3 +1,4 @@
+
 package com.example.fittrack.viewmodel
 
 import android.app.Application
@@ -9,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.fittrack.data.model.User
 import com.example.fittrack.data.repository.AuthRepository
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 data class AuthUiState(
     val isLoading: Boolean = false,
@@ -31,12 +33,17 @@ class AuthViewModel(
         email: String,
         password: String
     ) {
-        if (nama.isBlank() || email.isBlank() || password.isBlank()) {
+        if (
+            nama.isBlank() ||
+            email.isBlank() ||
+            password.isBlank()
+        ) {
             updateMessage("Semua kolom wajib diisi.")
             return
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS
+        if (
+            !android.util.Patterns.EMAIL_ADDRESS
                 .matcher(email.trim()).matches()
         ) {
             updateMessage("Format email tidak valid.")
@@ -81,7 +88,8 @@ class AuthViewModel(
             return
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS
+        if (
+            !android.util.Patterns.EMAIL_ADDRESS
                 .matcher(email.trim()).matches()
         ) {
             updateMessage("Format email tidak valid.")
@@ -107,6 +115,50 @@ class AuthViewModel(
                 uiState = AuthUiState(
                     message = e.message ?: "Login gagal."
                 )
+            }
+        }
+    }
+
+    fun validateSession(
+        onResult: (User?) -> Unit
+    ) {
+        viewModelScope.launch {
+            if (!repository.isLoggedIn()) {
+                uiState = AuthUiState()
+                onResult(null)
+                return@launch
+            }
+
+            uiState = AuthUiState(isLoading = true)
+
+            try {
+                val user = repository.getProfile()
+
+                uiState = AuthUiState(
+                    isSuccess = true,
+                    message = "Sesi berhasil divalidasi.",
+                    user = user
+                )
+
+                onResult(user)
+
+            } catch (e: HttpException) {
+                if (e.code() == 401 || e.code() == 403) {
+                    repository.clearSession()
+                }
+
+                uiState = AuthUiState(
+                    message = "Sesi tidak dapat divalidasi."
+                )
+
+                onResult(null)
+
+            } catch (e: Exception) {
+                uiState = AuthUiState(
+                    message = "Tidak dapat menghubungi server."
+                )
+
+                onResult(null)
             }
         }
     }
