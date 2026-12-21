@@ -113,7 +113,7 @@ Kegiatan yang dilakukan:
 
 ### 3. Inisialisasi Android dan Integrasi dengan Backend
 
-Periode: 17 Desember 2026
+**Periode: 17 Desember 2026**
 
 **Status: Completed**
 
@@ -145,7 +145,7 @@ Hasil: Aplikasi Android berhasil dijalankan pada emulator dan terhubung dengan b
 
 ### 4. Pengembangan UI Autentikasi dan Navigasi Aplikasi
 
-Periode: 18 Desember 2026
+**Periode: 18 Desember 2026**
 
 **Status: Completed**
 
