@@ -19,13 +19,21 @@ data class AuthUiState(
     val user: User? = null
 )
 
-class AuthViewModel(
-    application: Application
-) : AndroidViewModel(application) {
+enum class SessionStatus {
+    VALID,
+    INVALID,
+    NETWORK_ERROR
+}
+
+class AuthViewModel(application: Application) :
+    AndroidViewModel(application) {
 
     private val repository = AuthRepository(application)
 
     var uiState by mutableStateOf(AuthUiState())
+        private set
+
+    var sessionStatus by mutableStateOf<SessionStatus?>(null)
         private set
 
     fun register(
@@ -33,20 +41,8 @@ class AuthViewModel(
         email: String,
         password: String
     ) {
-        if (
-            nama.isBlank() ||
-            email.isBlank() ||
-            password.isBlank()
-        ) {
+        if (nama.isBlank() || email.isBlank() || password.isBlank()) {
             updateMessage("Semua kolom wajib diisi.")
-            return
-        }
-
-        if (
-            !android.util.Patterns.EMAIL_ADDRESS
-                .matcher(email.trim()).matches()
-        ) {
-            updateMessage("Format email tidak valid.")
             return
         }
 
@@ -59,18 +55,12 @@ class AuthViewModel(
             uiState = AuthUiState(isLoading = true)
 
             try {
-                val result = repository.register(
-                    nama = nama,
-                    email = email,
-                    password = password
-                )
-
+                val result = repository.register(nama, email, password)
                 uiState = AuthUiState(
                     isSuccess = true,
                     message = "Registrasi berhasil.",
                     user = result.user
                 )
-
             } catch (e: Exception) {
                 uiState = AuthUiState(
                     message = e.message ?: "Registrasi gagal."
@@ -79,20 +69,9 @@ class AuthViewModel(
         }
     }
 
-    fun login(
-        email: String,
-        password: String
-    ) {
+    fun login(email: String, password: String) {
         if (email.isBlank() || password.isBlank()) {
             updateMessage("Email dan password wajib diisi.")
-            return
-        }
-
-        if (
-            !android.util.Patterns.EMAIL_ADDRESS
-                .matcher(email.trim()).matches()
-        ) {
-            updateMessage("Format email tidak valid.")
             return
         }
 
@@ -100,17 +79,12 @@ class AuthViewModel(
             uiState = AuthUiState(isLoading = true)
 
             try {
-                val result = repository.login(
-                    email = email,
-                    password = password
-                )
-
+                val result = repository.login(email, password)
                 uiState = AuthUiState(
                     isSuccess = true,
                     message = "Login berhasil.",
                     user = result.user
                 )
-
             } catch (e: Exception) {
                 uiState = AuthUiState(
                     message = e.message ?: "Login gagal."
@@ -119,77 +93,43 @@ class AuthViewModel(
         }
     }
 
-    fun validateSession(
-        onResult: (User?) -> Unit
-    ) {
+    fun validateSession(onResult: (SessionStatus, User?) -> Unit) {
         viewModelScope.launch {
             if (!repository.isLoggedIn()) {
-                uiState = AuthUiState()
-                onResult(null)
+                sessionStatus = SessionStatus.INVALID
+                onResult(SessionStatus.INVALID, null)
                 return@launch
             }
 
-            uiState = AuthUiState(isLoading = true)
-
             try {
                 val user = repository.getProfile()
-
                 uiState = AuthUiState(
                     isSuccess = true,
-                    message = "Sesi berhasil divalidasi.",
                     user = user
                 )
-
-                onResult(user)
+                sessionStatus = SessionStatus.VALID
+                onResult(SessionStatus.VALID, user)
 
             } catch (e: HttpException) {
                 if (e.code() == 401 || e.code() == 403) {
                     repository.clearSession()
+                    sessionStatus = SessionStatus.INVALID
+                    onResult(SessionStatus.INVALID, null)
+                } else {
+                    sessionStatus = SessionStatus.NETWORK_ERROR
+                    onResult(SessionStatus.NETWORK_ERROR, null)
                 }
-
-                uiState = AuthUiState(
-                    message = "Sesi tidak dapat divalidasi."
-                )
-
-                onResult(null)
-
             } catch (e: Exception) {
-                uiState = AuthUiState(
-                    message = "Tidak dapat menghubungi server."
-                )
-
-                onResult(null)
-            }
-        }
-    }
-
-    fun loadProfile() {
-        viewModelScope.launch {
-            uiState = AuthUiState(isLoading = true)
-
-            try {
-                val user = repository.getProfile()
-
-                uiState = AuthUiState(
-                    isSuccess = true,
-                    message = "Profil berhasil dimuat.",
-                    user = user
-                )
-
-            } catch (e: Exception) {
-                uiState = AuthUiState(
-                    message = e.message ?: "Gagal mengambil profil."
-                )
+                sessionStatus = SessionStatus.NETWORK_ERROR
+                onResult(SessionStatus.NETWORK_ERROR, null)
             }
         }
     }
 
     fun logout() {
         repository.clearSession()
-
-        uiState = AuthUiState(
-            message = "Kamu berhasil keluar dari sesi."
-        )
+        uiState = AuthUiState(message = "Kamu berhasil keluar dari sesi.")
+        sessionStatus = SessionStatus.INVALID
     }
 
     fun resetState() {
