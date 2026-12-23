@@ -16,7 +16,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fittrack.viewmodel.AuthViewModel
 
 private val RegisterGreen = Color(0xFF238B65)
@@ -26,7 +25,7 @@ private val RegisterBackground = Color(0xFFF6F8F6)
 fun RegisterScreen(
     onNavigateLogin: () -> Unit,
     onRegisterSuccess: () -> Unit,
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel
 ) {
     var nama by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
