@@ -116,3 +116,57 @@ Kegiatan yang dilakukan:
 **Periode: 17 Desember 2026**
 
 **Status: Completed**
+
+Tahap ini berfokus pada pembangunan fondasi aplikasi Android menggunakan Kotlin dan Jetpack Compose, serta menghubungkannya dengan backend REST API yang telah dikembangkan.
+
+Kegiatan yang dilakukan:
+
+Inisialisasi Project Android — Membuat project FitTrack menggunakan Android Studio dengan package com.example.fittrack.
+
+Konfigurasi Gradle — Menambahkan dependensi Retrofit, Gson, OkHttp, Navigation Compose, ViewModel Compose, dan Kotlin Coroutines.
+
+Konfigurasi Internet — Menambahkan permission Internet dan konfigurasi koneksi HTTP untuk kebutuhan pengembangan lokal.
+
+Pembuatan Model Data — Membuat ApiResponse.kt dan AuthModels.kt untuk menangani struktur respons API serta data autentikasi pengguna.
+
+Konfigurasi API Service — Membuat ApiService.kt untuk mendefinisikan endpoint health check, registrasi, login, dan pengambilan profil pengguna.
+
+Konfigurasi Retrofit — Membuat RetrofitClient.kt sebagai penghubung aplikasi Android dengan backend REST API.
+
+Pembuatan Auth Repository — Membuat AuthRepository.kt untuk menangani komunikasi autentikasi, pengambilan profil, dan pengelolaan sesi pengguna.
+
+Pembuatan Auth ViewModel — Membuat AuthViewModel.kt untuk mengelola state autentikasi dan validasi input.
+
+Integrasi Android dengan Backend — Menghubungkan aplikasi Android dengan server backend melalui alamat 10.0.2.2:3000 pada Android Emulator.
+
+Pengujian Koneksi API — Memastikan aplikasi Android berhasil menerima respons health check dari backend.
+
+Hasil: Aplikasi Android berhasil dijalankan pada emulator dan terhubung dengan backend. Informasi status server ditampilkan sebagai online dan database sebagai connected. Fondasi komunikasi API serta pengelolaan autentikasi berhasil disiapkan.
+
+### 4. Pengembangan UI Autentikasi dan Navigasi Aplikasi
+
+**Periode: 18 Desember 2026**
+
+**Status: Completed**
+
+Tahap ini berfokus pada pembangunan antarmuka autentikasi dan navigasi awal aplikasi menggunakan Jetpack Compose dan Navigation Compose.
+
+Kegiatan yang dilakukan:
+
+Pembuatan Struktur Package UI — Menyusun package ui.screens, ui.navigation, dan ui.components untuk memisahkan komponen antarmuka aplikasi.
+
+Implementasi Login Screen — Membuat halaman login dengan input email dan password.
+
+Implementasi Register Screen — Membuat halaman registrasi dengan input nama, email, password, dan konfirmasi password.
+
+Validasi Form Registrasi — Menambahkan pemeriksaan kolom wajib, format email, panjang password, dan kesesuaian konfirmasi password.
+
+Implementasi Splash Screen — Membuat halaman pembuka aplikasi sebelum pengguna diarahkan ke halaman berikutnya.
+
+Implementasi Home Screen — Membuat halaman Dashboard sementara sebagai tujuan navigasi setelah autentikasi berhasil.
+
+Implementasi Navigation Graph — Menghubungkan alur navigasi Splash Screen, Login, Register, dan Dashboard.
+
+Integrasi MainActivity — Menghubungkan Navigation Graph dengan MainActivity.kt sebagai titik awal aplikasi.
+
+Hasil: Antarmuka Login dan Register berhasil dibuat, validasi formulir registrasi ditambahkan, serta navigasi awal aplikasi berhasil dijalankan pada Android Emulator hingga pengguna dapat mencapai Dashboard sementara.
