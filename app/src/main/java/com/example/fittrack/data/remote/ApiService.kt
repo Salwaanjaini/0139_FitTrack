@@ -8,7 +8,10 @@ import com.example.fittrack.data.model.RegisterRequest
 import com.example.fittrack.data.model.ScheduleItem
 import com.example.fittrack.data.model.ScheduleRequest
 import com.example.fittrack.data.model.SportItem
+import com.example.fittrack.data.model.TargetItem
+import com.example.fittrack.data.model.TargetRequest
 import com.example.fittrack.data.model.User
+
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -22,6 +25,7 @@ interface ApiService {
     @GET("health")
     suspend fun checkHealth(): ApiResponse<HealthData>
 
+    // AUTH
     @POST("auth/register")
     suspend fun register(
         @Body request: RegisterRequest
@@ -101,6 +105,37 @@ interface ApiService {
 
     @DELETE("jadwal/{id}")
     suspend fun deleteSchedule(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): ApiResponse<Any?>
+
+    // TARGET OLAHRAGA
+    @GET("target")
+    suspend fun getTargets(
+        @Header("Authorization") token: String
+    ): ApiResponse<List<TargetItem>>
+
+    @GET("target/{id}")
+    suspend fun getTargetDetail(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): ApiResponse<TargetItem>
+
+    @POST("target")
+    suspend fun createTarget(
+        @Header("Authorization") token: String,
+        @Body request: TargetRequest
+    ): ApiResponse<TargetItem>
+
+    @PUT("target/{id}")
+    suspend fun updateTarget(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: TargetRequest
+    ): ApiResponse<TargetItem>
+
+    @DELETE("target/{id}")
+    suspend fun deleteTarget(
         @Header("Authorization") token: String,
         @Path("id") id: Int
     ): ApiResponse<Any?>
