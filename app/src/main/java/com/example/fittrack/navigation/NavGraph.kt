@@ -1,4 +1,3 @@
-
 package com.example.fittrack.navigation
 
 import androidx.activity.ComponentActivity
@@ -18,15 +17,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+
 import com.example.fittrack.ui.screens.SplashScreen
 import com.example.fittrack.ui.screens.activity.ActivityListScreen
 import com.example.fittrack.ui.screens.auth.LoginScreen
 import com.example.fittrack.ui.screens.auth.RegisterScreen
 import com.example.fittrack.ui.screens.home.HomeScreen
 import com.example.fittrack.ui.screens.schedule.ScheduleScreen
+import com.example.fittrack.ui.screens.target.TargetScreen
+
 import com.example.fittrack.viewmodel.ActivityViewModel
 import com.example.fittrack.viewmodel.AuthViewModel
 import com.example.fittrack.viewmodel.ScheduleViewModel
+import com.example.fittrack.viewmodel.TargetViewModel
 import com.example.fittrack.viewmodel.SessionStatus
 
 object FitTrackRoute {
@@ -38,6 +41,7 @@ object FitTrackRoute {
     const val USER_HOME = "user_home"
     const val ACTIVITIES = "activities"
     const val SCHEDULES = "schedules"
+    const val TARGETS = "targets"
 }
 
 private fun getDashboardRoute(role: String?): String {
@@ -65,6 +69,10 @@ fun FitTrackNavGraph() {
     )
 
     val scheduleViewModel: ScheduleViewModel = viewModel(
+        viewModelStoreOwner = activity
+    )
+
+    val targetViewModel: TargetViewModel = viewModel(
         viewModelStoreOwner = activity
     )
 
@@ -152,6 +160,9 @@ fun FitTrackNavGraph() {
                 onOpenSchedules = {
                     navController.navigate(FitTrackRoute.SCHEDULES)
                 },
+                onOpenTargets = {
+                    navController.navigate(FitTrackRoute.TARGETS)
+                },
                 onLogout = {
                     authViewModel.logout()
 
@@ -174,6 +185,9 @@ fun FitTrackNavGraph() {
                 },
                 onOpenSchedules = {
                     navController.navigate(FitTrackRoute.SCHEDULES)
+                },
+                onOpenTargets = {
+                    navController.navigate(FitTrackRoute.TARGETS)
                 },
                 onLogout = {
                     authViewModel.logout()
@@ -200,6 +214,15 @@ fun FitTrackNavGraph() {
         composable(FitTrackRoute.SCHEDULES) {
             ScheduleScreen(
                 viewModel = scheduleViewModel,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(FitTrackRoute.TARGETS) {
+            TargetScreen(
+                viewModel = targetViewModel,
                 onBack = {
                     navController.popBackStack()
                 }
