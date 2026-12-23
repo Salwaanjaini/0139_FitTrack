@@ -2,19 +2,7 @@ package com.example.fittrack.ui.screens.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,13 +17,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Logout
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -58,19 +40,28 @@ fun HomeScreen(
     activityViewModel: ActivityViewModel? = null,
     onLogout: () -> Unit,
     onOpenActivities: () -> Unit,
-    onOpenSchedules: () -> Unit
+    onOpenSchedules: () -> Unit,
+    onOpenTargets: () -> Unit
 ) {
     LaunchedEffect(Unit) {
         activityViewModel?.loadData()
     }
 
-    val activities = activityViewModel?.uiState?.activities ?: emptyList()
+    val activities =
+        activityViewModel?.uiState?.activities ?: emptyList()
+
     val totalActivitiesCount = activities.size
     val totalDurationMinutes = activities.sumOf { it.durasiMenit }
+
     val targetWeeklyMinutes = 150
-    val targetProgressPercent = if (targetWeeklyMinutes > 0) {
-        ((totalDurationMinutes.toFloat() / targetWeeklyMinutes) * 100).toInt().coerceAtMost(100)
-    } else 0
+
+    val targetProgressPercent =
+        if (targetWeeklyMinutes > 0) {
+            ((totalDurationMinutes.toFloat() /
+                    targetWeeklyMinutes) * 100)
+                .toInt()
+                .coerceAtMost(100)
+        } else 0
 
     Column(
         modifier = Modifier
@@ -81,7 +72,6 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
-        // Top Header
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -89,13 +79,14 @@ fun HomeScreen(
         ) {
             Column {
                 Text(
-                    text = "FitTrack",
+                    "FitTrack",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = FitGreen
                 )
+
                 Text(
-                    text = "Your daily fitness companion",
+                    "Your daily fitness companion",
                     fontSize = 12.sp,
                     color = Color.Gray
                 )
@@ -108,7 +99,7 @@ fun HomeScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = user?.nama?.take(1)?.uppercase() ?: "P",
+                    user?.nama?.take(1)?.uppercase() ?: "P",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = FitGreen
@@ -116,41 +107,43 @@ fun HomeScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(20.dp))
 
-        // Greeting Card
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = FitGreen)
+            colors = CardDefaults.cardColors(
+                containerColor = FitGreen
+            )
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
+            Column(Modifier.padding(20.dp)) {
                 Text(
-                    text = "Halo, ${user?.nama ?: "Pengguna"}!",
+                    "Halo, ${user?.nama ?: "Pengguna"}!",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+
+                Spacer(Modifier.height(6.dp))
+
                 Text(
-                    text = "Siap menjalani aktivitas sehat hari ini?",
+                    "Siap menjalani aktivitas sehat hari ini?",
                     fontSize = 14.sp,
                     color = Color.White.copy(alpha = 0.9f)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(Modifier.height(24.dp))
 
-        // Summary Section
         Text(
-            text = "Ringkasan Aktivitas",
+            "Ringkasan Aktivitas",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF1A1A1A)
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(12.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -173,27 +166,26 @@ fun HomeScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(12.dp))
 
         SummaryCard(
             title = "Target Olahraga",
             value = "$targetProgressPercent%",
-            unit = "progres target (dari 150 menit)",
+            unit = "dari target mingguan 150 menit",
             icon = Icons.Outlined.EmojiEvents,
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(Modifier.height(24.dp))
 
-        // Main Menu Section
         Text(
-            text = "Menu Utama",
+            "Menu Utama",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF1A1A1A)
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(12.dp))
 
         FeatureCard(
             title = "Aktivitas Olahraga",
@@ -220,7 +212,7 @@ fun HomeScreen(
             title = "Target Olahraga",
             description = "Buat dan pantau target kebugaranmu.",
             icon = Icons.Outlined.EmojiEvents,
-            onClick = onOpenActivities
+            onClick = onOpenTargets
         )
 
         FeatureCard(
@@ -236,31 +228,34 @@ fun HomeScreen(
             icon = Icons.Outlined.Person
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(Modifier.height(28.dp))
 
-        // Logout Button
         Button(
             onClick = onLogout,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
             shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFD32F2F)
+            )
         ) {
             Icon(
-                imageVector = Icons.Outlined.Logout,
+                Icons.Outlined.Logout,
                 contentDescription = "Logout",
                 tint = Color.White
             )
-            Spacer(modifier = Modifier.width(8.dp))
+
+            Spacer(Modifier.width(8.dp))
+
             Text(
-                text = "Logout",
+                "Logout",
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
             )
         }
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(Modifier.height(40.dp))
     }
 }
 
@@ -275,16 +270,22 @@ private fun SummaryCard(
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(title, fontSize = 13.sp, color = Color.Gray)
+                Text(
+                    title,
+                    fontSize = 13.sp,
+                    color = Color.Gray
+                )
 
                 Box(
                     modifier = Modifier
@@ -293,7 +294,7 @@ private fun SummaryCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = icon,
+                        icon,
                         contentDescription = null,
                         tint = FitGreen,
                         modifier = Modifier.size(16.dp)
@@ -301,10 +302,10 @@ private fun SummaryCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
             Text(
-                text = value,
+                value,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = FitGreen
@@ -334,7 +335,9 @@ private fun FeatureCard(
                 }
             ),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
         elevation = CardDefaults.cardElevation(1.dp)
     ) {
         Row(
@@ -344,31 +347,34 @@ private fun FeatureCard(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .background(LightGreenBg, RoundedCornerShape(12.dp)),
+                    .background(
+                        LightGreenBg,
+                        RoundedCornerShape(12.dp)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = icon,
+                    icon,
                     contentDescription = null,
                     tint = FitGreen,
                     modifier = Modifier.size(22.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(Modifier.width(14.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    title,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = Color(0xFF1A1A1A)
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(Modifier.height(4.dp))
 
                 Text(
-                    text = description,
+                    description,
                     fontSize = 13.sp,
                     color = Color.Gray
                 )
@@ -376,7 +382,7 @@ private fun FeatureCard(
 
             if (onClick != null) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    Icons.AutoMirrored.Filled.ArrowForwardIos,
                     contentDescription = null,
                     tint = Color.LightGray,
                     modifier = Modifier.size(14.dp)
