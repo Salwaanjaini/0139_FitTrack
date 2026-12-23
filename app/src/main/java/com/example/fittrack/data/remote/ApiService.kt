@@ -1,36 +1,107 @@
-
 package com.example.fittrack.data.remote
 
+import com.example.fittrack.data.model.ActivityItem
+import com.example.fittrack.data.model.ActivityRequest
 import com.example.fittrack.data.model.AuthData
 import com.example.fittrack.data.model.LoginRequest
 import com.example.fittrack.data.model.RegisterRequest
+import com.example.fittrack.data.model.ScheduleItem
+import com.example.fittrack.data.model.ScheduleRequest
+import com.example.fittrack.data.model.SportItem
 import com.example.fittrack.data.model.User
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 interface ApiService {
 
-    // TEST BACKEND
     @GET("health")
     suspend fun checkHealth(): ApiResponse<HealthData>
 
-    // REGISTER
     @POST("auth/register")
     suspend fun register(
         @Body request: RegisterRequest
     ): ApiResponse<AuthData>
 
-    // LOGIN
     @POST("auth/login")
     suspend fun login(
         @Body request: LoginRequest
     ): ApiResponse<AuthData>
 
-    // GET USER SESSION
     @GET("auth/me")
     suspend fun getProfile(
         @Header("Authorization") token: String
     ): ApiResponse<User>
+
+    // OLAHRAGA
+    @GET("olahraga")
+    suspend fun getSports(
+        @Header("Authorization") token: String
+    ): ApiResponse<List<SportItem>>
+
+    // AKTIVITAS
+    @GET("aktivitas")
+    suspend fun getActivities(
+        @Header("Authorization") token: String
+    ): ApiResponse<List<ActivityItem>>
+
+    @GET("aktivitas/{id}")
+    suspend fun getActivityDetail(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): ApiResponse<ActivityItem>
+
+    @POST("aktivitas")
+    suspend fun createActivity(
+        @Header("Authorization") token: String,
+        @Body request: ActivityRequest
+    ): ApiResponse<ActivityItem>
+
+    @PUT("aktivitas/{id}")
+    suspend fun updateActivity(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: ActivityRequest
+    ): ApiResponse<ActivityItem>
+
+    @DELETE("aktivitas/{id}")
+    suspend fun deleteActivity(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): ApiResponse<Any?>
+
+    // JADWAL
+    @GET("jadwal")
+    suspend fun getSchedules(
+        @Header("Authorization") token: String
+    ): ApiResponse<List<ScheduleItem>>
+
+    @GET("jadwal/{id}")
+    suspend fun getScheduleDetail(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): ApiResponse<ScheduleItem>
+
+    @POST("jadwal")
+    suspend fun createSchedule(
+        @Header("Authorization") token: String,
+        @Body request: ScheduleRequest
+    ): ApiResponse<ScheduleItem>
+
+    @PUT("jadwal/{id}")
+    suspend fun updateSchedule(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: ScheduleRequest
+    ): ApiResponse<ScheduleItem>
+
+    @DELETE("jadwal/{id}")
+    suspend fun deleteSchedule(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): ApiResponse<Any?>
 }
