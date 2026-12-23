@@ -1,56 +1,100 @@
-package com.example.fittrack.ui.navigation
 
+package com.example.fittrack.navigation
+
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-import androidx.navigation.NavType
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.fittrack.ui.screens.SplashScreen
+import com.example.fittrack.ui.screens.activity.ActivityListScreen
 import com.example.fittrack.ui.screens.auth.LoginScreen
 import com.example.fittrack.ui.screens.auth.RegisterScreen
 import com.example.fittrack.ui.screens.home.HomeScreen
+import com.example.fittrack.ui.screens.schedule.ScheduleScreen
+import com.example.fittrack.viewmodel.ActivityViewModel
+import com.example.fittrack.viewmodel.AuthViewModel
+import com.example.fittrack.viewmodel.ScheduleViewModel
+import com.example.fittrack.viewmodel.SessionStatus
 
 object FitTrackRoute {
     const val SPLASH = "splash"
     const val LOGIN = "login"
     const val REGISTER = "register"
-    const val HOME = "home"
+    const val SESSION_ERROR = "session_error"
+    const val ADMIN_HOME = "admin_home"
+    const val USER_HOME = "user_home"
+    const val ACTIVITIES = "activities"
+    const val SCHEDULES = "schedules"
+}
+
+private fun getDashboardRoute(role: String?): String {
+    return when (role?.lowercase()) {
+        "admin" -> FitTrackRoute.ADMIN_HOME
+        "user" -> FitTrackRoute.USER_HOME
+        else -> FitTrackRoute.LOGIN
+    }
 }
 
 @Composable
 fun FitTrackNavGraph() {
+
     val navController = rememberNavController()
-    val context = LocalContext.current
+
+    val activity = LocalActivity.current as? ComponentActivity
+        ?: return
+
+    val authViewModel: AuthViewModel = viewModel(
+        viewModelStoreOwner = activity
+    )
+
+    val activityViewModel: ActivityViewModel = viewModel(
+        viewModelStoreOwner = activity
+    )
+
+    val scheduleViewModel: ScheduleViewModel = viewModel(
+        viewModelStoreOwner = activity
+    )
 
     NavHost(
         navController = navController,
         startDestination = FitTrackRoute.SPLASH
     ) {
+
         composable(FitTrackRoute.SPLASH) {
             SplashScreen(
                 onTimeout = {
-                    val preferences = context.getSharedPreferences(
-                        "fittrack_session",
-                        android.content.Context.MODE_PRIVATE
-                    )
+                    authViewModel.validateSession { status, user ->
 
-                    val token = preferences.getString(
-                        "access_token",
-                        null
-                    )
+                        val destination = when (status) {
+                            SessionStatus.VALID ->
+                                getDashboardRoute(user?.role)
 
-                    val destination = if (token.isNullOrBlank()) {
-                        FitTrackRoute.LOGIN
-                    } else {
-                        FitTrackRoute.HOME
-                    }
+                            SessionStatus.INVALID ->
+                                FitTrackRoute.LOGIN
 
-                    navController.navigate(destination) {
-                        popUpTo(FitTrackRoute.SPLASH) {
-                            inclusive = true
+                            SessionStatus.NETWORK_ERROR ->
+                                FitTrackRoute.SESSION_ERROR
                         }
-                        launchSingleTop = true
+
+                        navController.navigate(destination) {
+                            popUpTo(FitTrackRoute.SPLASH) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
                     }
                 }
             )
@@ -58,11 +102,16 @@ fun FitTrackNavGraph() {
 
         composable(FitTrackRoute.LOGIN) {
             LoginScreen(
+                authViewModel = authViewModel,
                 onNavigateRegister = {
                     navController.navigate(FitTrackRoute.REGISTER)
                 },
                 onLoginSuccess = {
-                    navController.navigate(FitTrackRoute.HOME) {
+                    val destination = getDashboardRoute(
+                        authViewModel.uiState.user?.role
+                    )
+
+                    navController.navigate(destination) {
                         popUpTo(FitTrackRoute.LOGIN) {
                             inclusive = true
                         }
@@ -74,11 +123,16 @@ fun FitTrackNavGraph() {
 
         composable(FitTrackRoute.REGISTER) {
             RegisterScreen(
+                authViewModel = authViewModel,
                 onNavigateLogin = {
                     navController.popBackStack()
                 },
                 onRegisterSuccess = {
-                    navController.navigate(FitTrackRoute.HOME) {
+                    val destination = getDashboardRoute(
+                        authViewModel.uiState.user?.role
+                    )
+
+                    navController.navigate(destination) {
                         popUpTo(FitTrackRoute.REGISTER) {
                             inclusive = true
                         }
@@ -88,8 +142,122 @@ fun FitTrackNavGraph() {
             )
         }
 
-        composable(FitTrackRoute.HOME) {
-            HomeScreen()
+        composable(FitTrackRoute.USER_HOME) {
+            HomeScreen(
+                user = authViewModel.uiState.user,
+                activityViewModel = activityViewModel,
+                onOpenActivities = {
+                    navController.navigate(FitTrackRoute.ACTIVITIES)
+                },
+                onOpenSchedules = {
+                    navController.navigate(FitTrackRoute.SCHEDULES)
+                },
+                onLogout = {
+                    authViewModel.logout()
+
+                    navController.navigate(FitTrackRoute.LOGIN) {
+                        popUpTo(FitTrackRoute.USER_HOME) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(FitTrackRoute.ADMIN_HOME) {
+            HomeScreen(
+                user = authViewModel.uiState.user,
+                activityViewModel = activityViewModel,
+                onOpenActivities = {
+                    navController.navigate(FitTrackRoute.ACTIVITIES)
+                },
+                onOpenSchedules = {
+                    navController.navigate(FitTrackRoute.SCHEDULES)
+                },
+                onLogout = {
+                    authViewModel.logout()
+
+                    navController.navigate(FitTrackRoute.LOGIN) {
+                        popUpTo(FitTrackRoute.ADMIN_HOME) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(FitTrackRoute.ACTIVITIES) {
+            ActivityListScreen(
+                viewModel = activityViewModel,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(FitTrackRoute.SCHEDULES) {
+            ScheduleScreen(
+                viewModel = scheduleViewModel,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(FitTrackRoute.SESSION_ERROR) {
+            SessionErrorScreen(
+                onRetry = {
+                    navController.navigate(FitTrackRoute.SPLASH) {
+                        popUpTo(FitTrackRoute.SESSION_ERROR) {
+                            inclusive = true
+                        }
+                    }
+                },
+                onLogin = {
+                    authViewModel.logout()
+
+                    navController.navigate(FitTrackRoute.LOGIN) {
+                        popUpTo(FitTrackRoute.SESSION_ERROR) {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SessionErrorScreen(
+    onRetry: () -> Unit,
+    onLogin: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Koneksi Bermasalah",
+            style = MaterialTheme.typography.headlineSmall
+        )
+
+        Text(
+            text = "FitTrack tidak dapat menghubungi server. " +
+                    "Periksa koneksi internet dan pastikan backend berjalan.",
+            modifier = Modifier.padding(vertical = 16.dp)
+        )
+
+        Button(onClick = onRetry) {
+            Text("Coba Lagi")
+        }
+
+        Button(onClick = onLogin) {
+            Text("Kembali ke Login")
         }
     }
 }
