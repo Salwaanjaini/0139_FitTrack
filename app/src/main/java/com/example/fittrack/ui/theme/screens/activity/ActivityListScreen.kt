@@ -19,6 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Delete
@@ -83,6 +86,27 @@ fun ActivityListScreen(
     var showForm by remember { mutableStateOf(false) }
     var editingActivity by remember { mutableStateOf<ActivityItem?>(null) }
     var deletingActivity by remember { mutableStateOf<ActivityItem?>(null) }
+
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedFilterSportId by remember { mutableStateOf<Int?>(null) }
+    var filterDropdownExpanded by remember { mutableStateOf(false) }
+
+    val filteredActivities = remember(state.activities, state.sports, searchQuery, selectedFilterSportId) {
+        state.activities
+            .filter { activity ->
+                val sportName = state.sports.find { it.idOlahraga == activity.idOlahraga }?.namaOlahraga ?: ""
+                val matchesQuery = searchQuery.isBlank() ||
+                        sportName.contains(searchQuery, ignoreCase = true) ||
+                        activity.tanggal.contains(searchQuery, ignoreCase = true) ||
+                        activity.intensitas.contains(searchQuery, ignoreCase = true) ||
+                        (activity.catatan?.contains(searchQuery, ignoreCase = true) == true)
+
+                val matchesSport = selectedFilterSportId == null || activity.idOlahraga == selectedFilterSportId
+
+                matchesQuery && matchesSport
+            }
+            .sortedByDescending { it.tanggal }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.loadData()
@@ -162,6 +186,71 @@ fun ActivityListScreen(
                 color = Color(0xFF1A1A1A)
             )
 
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Cari aktivitas / tanggal...", fontSize = 13.sp) },
+                    leadingIcon = {
+                        Icon(Icons.Default.Search, contentDescription = "Cari", tint = FitGreen)
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Default.Clear, contentDescription = "Clear")
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+
+                Box(modifier = Modifier) {
+                    OutlinedButton(
+                        onClick = { filterDropdownExpanded = true },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.FilterList, contentDescription = "Filter", tint = FitGreen)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (selectedFilterSportId == null) "Semua" else {
+                                state.sports.find { it.idOlahraga == selectedFilterSportId }?.namaOlahraga ?: "Filter"
+                            },
+                            fontSize = 12.sp,
+                            color = FitGreen
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = filterDropdownExpanded,
+                        onDismissRequest = { filterDropdownExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Semua Olahraga", fontWeight = if (selectedFilterSportId == null) FontWeight.Bold else FontWeight.Normal) },
+                            onClick = {
+                                selectedFilterSportId = null
+                                filterDropdownExpanded = false
+                            }
+                        )
+                        state.sports.forEach { sport ->
+                            DropdownMenuItem(
+                                text = { Text(sport.namaOlahraga, fontWeight = if (selectedFilterSportId == sport.idOlahraga) FontWeight.Bold else FontWeight.Normal) },
+                                onClick = {
+                                    selectedFilterSportId = sport.idOlahraga
+                                    filterDropdownExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(12.dp))
 
             if (state.message.isNotBlank()) {
@@ -183,7 +272,7 @@ fun ActivityListScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("Memuat aktivitas...", color = Color.Gray)
                 }
-            } else if (state.activities.isEmpty()) {
+            } else if (filteredActivities.isEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -197,12 +286,18 @@ fun ActivityListScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "Belum ada aktivitas olahraga.",
+                        text = if (searchQuery.isNotBlank() || selectedFilterSportId != null)
+                            "Tidak ada aktivitas yang sesuai dengan filter."
+                        else
+                            "Belum ada aktivitas olahraga.",
                         fontWeight = FontWeight.SemiBold,
                         color = Color.Gray
                     )
                     Text(
-                        text = "Tekan tombol 'Tambah Aktivitas' di bawah untuk memulai.",
+                        text = if (searchQuery.isNotBlank() || selectedFilterSportId != null)
+                            "Coba ubah kata kunci pencarian atau reset filter."
+                        else
+                            "Tekan tombol 'Tambah Aktivitas' di bawah untuk memulai.",
                         color = Color.Gray,
                         fontSize = 12.sp
                     )
@@ -212,7 +307,7 @@ fun ActivityListScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(
-                        items = state.activities,
+                        items = filteredActivities,
                         key = { it.idAktivitas }
                     ) { activity ->
                         val sportName = state.sports.find {
