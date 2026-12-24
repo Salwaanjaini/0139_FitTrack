@@ -63,6 +63,9 @@ dependencies {
     // OkHttp Logging
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
+    // Coil Compose
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
     // ViewModel Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
