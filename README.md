@@ -170,3 +170,87 @@ Implementasi Navigation Graph — Menghubungkan alur navigasi Splash Screen, Log
 Integrasi MainActivity — Menghubungkan Navigation Graph dengan MainActivity.kt sebagai titik awal aplikasi.
 
 Hasil: Antarmuka Login dan Register berhasil dibuat, validasi formulir registrasi ditambahkan, serta navigasi awal aplikasi berhasil dijalankan pada Android Emulator hingga pengguna dapat mencapai Dashboard sementara.
+
+
+---
+
+### 5. Pengembangan Fitur Jadwal Olahraga
+
+**Tanggal:** 23 Desember 2026  
+**Status:** Implementasi selesai
+
+#### Aktivitas yang Dilakukan
+- Mengembangkan fitur pengelolaan jadwal olahraga pada aplikasi Android menggunakan Kotlin dan Jetpack Compose.
+- Membuat model data `ScheduleItem` dan `ScheduleRequest` untuk kebutuhan pertukaran data dengan backend.
+- Mengintegrasikan endpoint REST API jadwal olahraga:
+  - `GET /jadwal` — Menampilkan daftar jadwal.
+  - `GET /jadwal/:id` — Mengambil detail jadwal.
+  - `POST /jadwal` — Menambahkan jadwal.
+  - `PUT /jadwal/:id` — Memperbarui jadwal.
+  - `DELETE /jadwal/:id` — Menghapus jadwal.
+- Membuat `ScheduleRepository.kt` sebagai penghubung antara aplikasi Android dan backend.
+- Membuat `ScheduleViewModel.kt` untuk mengelola state, proses pemuatan data, serta operasi CRUD.
+- Mengembangkan `ScheduleScreen.kt` untuk menampilkan dan mengelola jadwal olahraga.
+- Menghubungkan fitur jadwal dengan Dashboard dan sistem navigasi aplikasi.
+
+#### Hasil Pengembangan
+Fitur Jadwal Olahraga telah diimplementasikan dengan dukungan operasi CRUD dan integrasi REST API. Pengelolaan data dilakukan melalui ViewModel dan Repository dengan autentikasi token JWT.
+
+---
+
+### 6. Pengembangan Fitur Target Olahraga
+
+**Tanggal:** 23 Desember 2026  
+**Status:** Implementasi selesai
+
+#### Aktivitas yang Dilakukan
+- Mengembangkan fitur Target Olahraga untuk membantu pengguna menetapkan dan mengelola sasaran aktivitas fisik.
+- Menyesuaikan model data Android dengan struktur tabel `target_olahraga` pada database MySQL.
+- Membuat `TargetModels.kt` yang terdiri dari:
+  - `TargetItem`
+  - `TargetRequest`
+- Menambahkan endpoint Target Olahraga pada `ApiService.kt`:
+  - `GET /target` — Menampilkan daftar target.
+  - `GET /target/:id` — Mengambil detail target.
+  - `POST /target` — Menambahkan target.
+  - `PUT /target/:id` — Memperbarui target.
+  - `DELETE /target/:id` — Menghapus target.
+- Membuat `TargetRepository.kt` untuk menghubungkan aplikasi dengan backend menggunakan token autentikasi.
+- Membuat `TargetViewModel.kt` untuk mengelola data, state, loading, dan pesan hasil operasi.
+- Membuat `TargetScreen.kt` menggunakan Jetpack Compose dengan komponen:
+  - Daftar target olahraga.
+  - Form tambah dan edit target.
+  - Detail target.
+  - Konfirmasi penghapusan.
+  - Informasi durasi, periode, tanggal, dan status target.
+- Mengintegrasikan fitur Target Olahraga ke Dashboard melalui menu Target Olahraga.
+- Memperbarui `NavGraph.kt` dengan penambahan route `TARGETS` dan `TargetViewModel`.
+
+#### Hasil Pengembangan
+Fitur Target Olahraga telah diimplementasikan dengan operasi CRUD yang terhubung ke REST API backend. Data target mencakup nama target, durasi dalam menit, periode, tanggal mulai, tanggal selesai, dan status.
+
+Pengelolaan data target menggunakan autentikasi JWT sehingga target dapat dikelola berdasarkan akun pengguna yang sedang masuk.
+
+**Catatan:** Perhitungan persentase progres target berdasarkan akumulasi aktivitas olahraga dalam periode target belum diimplementasikan dan menjadi pengembangan lanjutan.
+
+---
+
+### 7. Pembaruan Integrasi dan Struktur Aplikasi
+
+**Tanggal:** 23 Desember 2026  
+**Status:** Implementasi selesai
+
+#### Aktivitas yang Dilakukan
+- Memperbarui `ApiService.kt` untuk mengintegrasikan endpoint aktivitas, jadwal, dan target olahraga dalam satu interface.
+- Memperbarui `HomeScreen.kt` untuk menghubungkan menu Target Olahraga dengan halaman fitur target.
+- Memperbarui `NavGraph.kt` untuk mengelola navigasi antara Dashboard, Aktivitas Olahraga, Jadwal Olahraga, dan Target Olahraga.
+- Menggunakan pola arsitektur MVVM dengan pemisahan tanggung jawab:
+  - **Model:** Mengelola struktur data.
+  - **Repository:** Mengelola komunikasi dengan REST API.
+  - **ViewModel:** Mengelola state dan logika aplikasi.
+  - **Screen:** Menampilkan antarmuka pengguna menggunakan Jetpack Compose.
+
+#### Hasil Pengembangan
+Struktur aplikasi FitTrack semakin terintegrasi dengan backend Express.js dan database MySQL. Fitur Aktivitas Olahraga, Jadwal Olahraga, dan Target Olahraga telah memiliki struktur implementasi Android yang terpisah dan terhubung melalui sistem navigasi aplikasi.
+
+---
