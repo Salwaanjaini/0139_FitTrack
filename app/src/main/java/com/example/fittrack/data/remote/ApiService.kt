@@ -4,12 +4,14 @@ import com.example.fittrack.data.model.ActivityItem
 import com.example.fittrack.data.model.ActivityRequest
 import com.example.fittrack.data.model.AuthData
 import com.example.fittrack.data.model.LoginRequest
+import com.example.fittrack.data.model.ProfilePhotoData
 import com.example.fittrack.data.model.RegisterRequest
 import com.example.fittrack.data.model.ScheduleItem
 import com.example.fittrack.data.model.ScheduleRequest
 import com.example.fittrack.data.model.SportItem
 import com.example.fittrack.data.model.TargetItem
 import com.example.fittrack.data.model.TargetRequest
+import com.example.fittrack.data.model.UpdateProfileRequest
 import com.example.fittrack.data.model.User
 
 import retrofit2.http.Body
@@ -19,6 +21,10 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+
+import okhttp3.MultipartBody
+import retrofit2.http.Multipart
+import retrofit2.http.Part
 
 interface ApiService {
 
@@ -138,5 +144,24 @@ interface ApiService {
     suspend fun deleteTarget(
         @Header("Authorization") token: String,
         @Path("id") id: Int
+    ): ApiResponse<Any?>
+
+    // PROFILE
+    @PUT("profile")
+    suspend fun updateProfile(
+        @Header("Authorization") token: String,
+        @Body request: UpdateProfileRequest
+    ): ApiResponse<User>
+
+    @Multipart
+    @POST("profile/photo")
+    suspend fun uploadProfilePhoto(
+        @Header("Authorization") token: String,
+        @Part foto: MultipartBody.Part
+    ): ApiResponse<ProfilePhotoData>
+
+    @DELETE("profile/photo")
+    suspend fun deleteProfilePhoto(
+        @Header("Authorization") token: String
     ): ApiResponse<Any?>
 }
