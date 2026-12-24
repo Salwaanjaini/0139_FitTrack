@@ -22,13 +22,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.fittrack.data.model.User
 import com.example.fittrack.viewmodel.ActivityViewModel
+import java.io.File
 
 private val FitGreen = Color(0xFF238B65)
 private val FitBackground = Color(0xFFF6F8F6)
@@ -41,7 +45,9 @@ fun HomeScreen(
     onLogout: () -> Unit,
     onOpenActivities: () -> Unit,
     onOpenSchedules: () -> Unit,
-    onOpenTargets: () -> Unit
+    onOpenTargets: () -> Unit,
+    onOpenStatistics: () -> Unit,
+    onOpenProfile: () -> Unit
 ) {
     LaunchedEffect(Unit) {
         activityViewModel?.loadData()
@@ -94,16 +100,41 @@ fun HomeScreen(
 
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .background(LightGreenBg, CircleShape),
+                    .size(46.dp)
+                    .clip(CircleShape)
+                    .background(LightGreenBg, CircleShape)
+                    .clickable(onClick = onOpenProfile),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    user?.nama?.take(1)?.uppercase() ?: "P",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = FitGreen
-                )
+                val photoPath = user?.fotoPath
+                val photoFile = if (!photoPath.isNullOrBlank()) File(photoPath) else null
+
+                if (photoFile != null && photoFile.exists()) {
+                    AsyncImage(
+                        model = photoFile,
+                        contentDescription = "Foto Profil",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else if (!photoPath.isNullOrBlank()) {
+                    AsyncImage(
+                        model = photoPath,
+                        contentDescription = "Foto Profil",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text(
+                        user?.nama?.take(1)?.uppercase() ?: "P",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = FitGreen
+                    )
+                }
             }
         }
 
@@ -219,13 +250,14 @@ fun HomeScreen(
             title = "Statistik",
             description = "Pantau perkembangan aktivitas olahragamu.",
             icon = Icons.Outlined.BarChart,
-            onClick = onOpenActivities
+            onClick = onOpenStatistics
         )
 
         FeatureCard(
             title = "Profil",
             description = user?.email ?: "Kelola informasi akunmu.",
-            icon = Icons.Outlined.Person
+            icon = Icons.Outlined.Person,
+            onClick = onOpenProfile
         )
 
         Spacer(Modifier.height(28.dp))
