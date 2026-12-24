@@ -23,13 +23,17 @@ import com.example.fittrack.ui.screens.activity.ActivityListScreen
 import com.example.fittrack.ui.screens.auth.LoginScreen
 import com.example.fittrack.ui.screens.auth.RegisterScreen
 import com.example.fittrack.ui.screens.home.HomeScreen
+import com.example.fittrack.ui.screens.profile.ProfileScreen
 import com.example.fittrack.ui.screens.schedule.ScheduleScreen
 import com.example.fittrack.ui.screens.target.TargetScreen
+import com.example.fittrack.ui.screens.statistics.StatisticsScreen
 
 import com.example.fittrack.viewmodel.ActivityViewModel
 import com.example.fittrack.viewmodel.AuthViewModel
+import com.example.fittrack.viewmodel.ProfileViewModel
 import com.example.fittrack.viewmodel.ScheduleViewModel
 import com.example.fittrack.viewmodel.TargetViewModel
+import com.example.fittrack.viewmodel.StatisticsViewModel
 import com.example.fittrack.viewmodel.SessionStatus
 
 object FitTrackRoute {
@@ -42,6 +46,8 @@ object FitTrackRoute {
     const val ACTIVITIES = "activities"
     const val SCHEDULES = "schedules"
     const val TARGETS = "targets"
+    const val STATISTICS = "statistics"
+    const val PROFILE = "profile"
 }
 
 private fun getDashboardRoute(role: String?): String {
@@ -73,6 +79,14 @@ fun FitTrackNavGraph() {
     )
 
     val targetViewModel: TargetViewModel = viewModel(
+        viewModelStoreOwner = activity
+    )
+
+    val statisticsViewModel: StatisticsViewModel = viewModel(
+        viewModelStoreOwner = activity
+    )
+
+    val profileViewModel: ProfileViewModel = viewModel(
         viewModelStoreOwner = activity
     )
 
@@ -163,6 +177,12 @@ fun FitTrackNavGraph() {
                 onOpenTargets = {
                     navController.navigate(FitTrackRoute.TARGETS)
                 },
+                onOpenStatistics = {
+                    navController.navigate(FitTrackRoute.STATISTICS)
+                },
+                onOpenProfile = {
+                    navController.navigate(FitTrackRoute.PROFILE)
+                },
                 onLogout = {
                     authViewModel.logout()
 
@@ -188,6 +208,12 @@ fun FitTrackNavGraph() {
                 },
                 onOpenTargets = {
                     navController.navigate(FitTrackRoute.TARGETS)
+                },
+                onOpenStatistics = {
+                    navController.navigate(FitTrackRoute.STATISTICS)
+                },
+                onOpenProfile = {
+                    navController.navigate(FitTrackRoute.PROFILE)
                 },
                 onLogout = {
                     authViewModel.logout()
@@ -225,6 +251,29 @@ fun FitTrackNavGraph() {
                 viewModel = targetViewModel,
                 onBack = {
                     navController.popBackStack()
+                }
+            )
+        }
+
+        composable(FitTrackRoute.STATISTICS) {
+            StatisticsScreen(
+                viewModel = statisticsViewModel,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(FitTrackRoute.PROFILE) {
+            ProfileScreen(
+                user = authViewModel.uiState.user,
+                viewModel = profileViewModel,
+                onBack = {
+                    navController.popBackStack()
+                },
+                onProfileUpdated = { updatedUser ->
+                    authViewModel.updateCurrentUser(updatedUser)
+                    authViewModel.refreshProfile()
                 }
             )
         }
