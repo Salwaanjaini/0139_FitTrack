@@ -132,6 +132,19 @@ class AuthViewModel(application: Application) :
         sessionStatus = SessionStatus.INVALID
     }
 
+    fun updateCurrentUser(user: User) {
+        uiState = uiState.copy(user = user)
+    }
+
+    fun refreshProfile() {
+        viewModelScope.launch {
+            try {
+                val user = repository.getProfile()
+                uiState = uiState.copy(user = user)
+            } catch (_: Exception) {}
+        }
+    }
+
     fun resetState() {
         uiState = AuthUiState()
     }
