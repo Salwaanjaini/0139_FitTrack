@@ -254,3 +254,51 @@ Pengelolaan data target menggunakan autentikasi JWT sehingga target dapat dikelo
 Struktur aplikasi FitTrack semakin terintegrasi dengan backend Express.js dan database MySQL. Fitur Aktivitas Olahraga, Jadwal Olahraga, dan Target Olahraga telah memiliki struktur implementasi Android yang terpisah dan terhubung melalui sistem navigasi aplikasi.
 
 ---
+
+### 8. Pengembangan Fitur Statistik Olahraga
+**Tanggal: 24 Desember 2026**
+**Status: Build berhasil**
+
+Aktivitas yang Dilakukan
+- Mengembangkan fitur Statistik Olahraga untuk menampilkan ringkasan perkembangan aktivitas fisik pengguna.
+- Membuat StatisticsRepository.kt untuk mengambil data aktivitas dan daftar olahraga melalui ApiService.kt.
+- Menggunakan endpoint GET /aktivitas dan GET /olahraga sebagai sumber data statistik.
+- Membuat StatisticsViewModel.kt untuk mengolah data aktivitas yang diterima dari backend.
+- Mengimplementasikan perhitungan statistik yang meliputi:
+  - Total aktivitas olahraga.
+  - Total durasi olahraga.
+  - Rata-rata durasi setiap aktivitas.
+  - Pengelompokan aktivitas berdasarkan jenis olahraga.
+  - Pengelompokan aktivitas berdasarkan intensitas.
+- Membuat StatisticsScreen.kt menggunakan Jetpack Compose untuk menampilkan ringkasan statistik dan visualisasi sederhana berupa indikator progres.
+- Menambahkan route STATISTICS pada NavGraph.kt.
+- Menghubungkan menu Statistik pada HomeScreen.kt dengan halaman Statistik Olahraga.
+
+**Hasil Pengembangan**
+Fitur Statistik Olahraga berhasil diimplementasikan dan berhasil melalui proses Build. Data statistik dihitung dari data aktivitas olahraga yang diperoleh melalui REST API, sehingga ringkasan aktivitas dapat ditampilkan berdasarkan data pengguna.
+
+### 9. Pengembangan Fitur Profil Pengguna
+**Tanggal: 25 Desember 2026**
+**Status: Implementasi kode**
+
+Aktivitas yang Dilakukan
+- Mengembangkan fitur Profil Pengguna untuk memungkinkan pengguna melihat dan mengelola informasi akun.
+- Membuat ProfileModels.kt untuk menangani data pembaruan profil dan respons foto profil.
+- Menambahkan endpoint profil pada ApiService.kt:
+  - PUT /profile — Memperbarui nama dan email pengguna.
+  - POST /profile/photo — Mengunggah foto profil.
+  - DELETE /profile/photo — Menghapus foto profil.
+- Menggunakan Retrofit dengan dukungan @Multipart dan MultipartBody.Part untuk proses unggah foto.
+- Membuat ProfileRepository.kt untuk menghubungkan proses pengelolaan profil dengan backend menggunakan token autentikasi.
+- Membuat ProfileViewModel.kt untuk mengelola data profil, state, proses pembaruan, serta unggah dan penghapusan foto.
+- Mengembangkan ProfileScreen.kt menggunakan Jetpack Compose dengan komponen:
+  - Informasi nama dan email pengguna.
+  - Form edit profil.
+  - Pemilihan foto profil dari galeri.
+  - Tampilan foto profil.
+  - Fitur unggah dan hapus foto profil.
+- Mengintegrasikan halaman Profil Pengguna ke Dashboard dan menambahkan route PROFILE pada NavGraph.kt.
+- Menyesuaikan proses unggah foto dengan field multipart foto sesuai konfigurasi backend.
+
+**Hasil Pengembangan**
+Struktur implementasi fitur Profil Pengguna telah dibuat dan dihubungkan dengan endpoint backend untuk pembaruan informasi akun serta pengelolaan foto profil. Pengujian fungsional dan verifikasi Build untuk fitur ini masih perlu dilakukan.
