@@ -164,4 +164,9 @@ interface ApiService {
     suspend fun deleteProfilePhoto(
         @Header("Authorization") token: String
     ): ApiResponse<Any?>
+
+    @GET("users")
+    suspend fun getUsers(
+        @Header("Authorization") token: String
+    ): ApiResponse<List<User>>
 }
