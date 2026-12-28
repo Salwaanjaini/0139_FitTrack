@@ -1,4 +1,3 @@
-
 package com.example.fittrack.viewmodel
 
 import android.app.Application
@@ -13,10 +12,21 @@ import com.example.fittrack.data.model.SportItem
 import com.example.fittrack.data.repository.ActivityRepository
 import kotlinx.coroutines.launch
 
+val defaultMasterSports = listOf(
+    SportItem(1, 1, "Bersepeda", "Aktivitas gowes sepeda luar/dalam ruangan.", "aktif"),
+    SportItem(2, 1, "Lari (Running)", "Latihan lari aerobik lintasan atau outdoor.", "aktif"),
+    SportItem(3, 1, "Renang", "Aktivitas gaya renang bebas atau dada.", "aktif"),
+    SportItem(4, 3, "Yoga", "Latihan peregangan, ketenangan, dan keseimbangan.", "aktif"),
+    SportItem(5, 2, "Gym / Weight Training", "Latihan angkat beban di area fitness.", "aktif"),
+    SportItem(6, 4, "Basket", "Olahraga permainan bola basket.", "aktif"),
+    SportItem(7, 4, "Futsal", "Olahraga permainan bola lapangan dalam ruangan.", "aktif"),
+    SportItem(8, 4, "Jalan Santai", "Aktivitas jalan kaki ringan harian.", "aktif")
+)
+
 data class ActivityUiState(
     val isLoading: Boolean = false,
     val activities: List<ActivityItem> = emptyList(),
-    val sports: List<SportItem> = emptyList(),
+    val sports: List<SportItem> = defaultMasterSports,
     val selectedActivity: ActivityItem? = null,
     val message: String = "",
     val isSuccess: Boolean = false
@@ -54,8 +64,18 @@ class ActivityViewModel(application: Application) :
     }
 
     private suspend fun refreshLists() {
-        val activities = repository.getActivities()
-        val sports = repository.getSports()
+        val activities = try {
+            repository.getActivities()
+        } catch (_: Exception) {
+            emptyList()
+        }
+
+        val sports = try {
+            val fetched = repository.getSports()
+            if (fetched.isNotEmpty()) fetched else defaultMasterSports
+        } catch (_: Exception) {
+            defaultMasterSports
+        }
 
         uiState = uiState.copy(
             activities = activities,
