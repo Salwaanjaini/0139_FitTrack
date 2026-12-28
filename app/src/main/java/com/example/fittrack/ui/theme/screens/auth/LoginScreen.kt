@@ -15,11 +15,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
 import com.example.fittrack.viewmodel.AuthViewModel
 
-private val FitGreen = Color(0xFF238B65)
-private val FitBackground = Color(0xFFF6F8F6)
+private val FitMint = Color(0xFF10B981)
+private val FitBackground = Color(0xFFF4FBF7)
+private val TextDark = Color(0xFF1E293B)
+private val TextGray = Color(0xFF64748B)
 
 @Composable
 fun LoginScreen(
@@ -47,34 +48,38 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = "FitTrack",
-            fontSize = 36.sp,
-            fontWeight = FontWeight.Bold,
-            color = FitGreen
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "FitTrack",
+                fontSize = 38.sp,
+                fontWeight = FontWeight.Bold,
+                color = FitMint
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text = "🌿", fontSize = 30.sp)
+        }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "Your daily fitness companion",
-            color = Color.Gray,
+            text = "Your daily fitness companion ✨",
+            color = TextGray,
             fontSize = 14.sp
         )
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(36.dp))
 
         Text(
-            text = "Welcome Back!",
-            fontSize = 25.sp,
+            text = "Welcome Back! 👋",
+            fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF26352E)
+            color = TextDark
         )
 
         Text(
-            text = "Login untuk melanjutkan aktivitasmu",
-            color = Color.Gray,
-            fontSize = 14.sp
+            text = "Login untuk melanjutkan aktivitas sehatmu",
+            color = TextGray,
+            fontSize = 13.sp
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -92,10 +97,10 @@ fun LoginScreen(
                 keyboardType = KeyboardType.Email
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(16.dp)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         OutlinedTextField(
             value = password,
@@ -113,14 +118,18 @@ fun LoginScreen(
                 TextButton(
                     onClick = { passwordVisible = !passwordVisible }
                 ) {
-                    Text(if (passwordVisible) "Sembunyikan" else "Lihat")
+                    Text(
+                        if (passwordVisible) "Sembunyikan" else "Lihat",
+                        color = FitMint,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(16.dp)
         )
 
         if (state.message.isNotBlank()) {
@@ -128,7 +137,7 @@ fun LoginScreen(
 
             Text(
                 text = state.message,
-                color = if (state.isSuccess) FitGreen
+                color = if (state.isSuccess) FitMint
                 else MaterialTheme.colorScheme.error,
                 fontSize = 13.sp
             )
@@ -144,9 +153,9 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = FitGreen
+                containerColor = FitMint
             )
         ) {
             if (state.isLoading) {
@@ -171,13 +180,13 @@ fun LoginScreen(
         ) {
             Text(
                 text = "Belum punya akun?",
-                color = Color.Gray
+                color = TextGray
             )
 
             TextButton(onClick = onNavigateRegister) {
                 Text(
-                    text = "Daftar sekarang",
-                    color = FitGreen,
+                    text = "Daftar sekarang ✨",
+                    color = FitMint,
                     fontWeight = FontWeight.Bold
                 )
             }
