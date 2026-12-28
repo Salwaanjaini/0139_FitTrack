@@ -5,8 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -15,6 +17,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,11 +28,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fittrack.data.model.TargetItem
 import com.example.fittrack.data.model.TargetRequest
+import com.example.fittrack.utils.DateUtils
 import com.example.fittrack.viewmodel.TargetViewModel
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 
 private val FitGreen = Color(0xFF238B65)
 private val FitBackground = Color(0xFFF6F8F6)
 private val LightGreen = Color(0xFFE8F5E9)
+
+private val targetDurationOptions = listOf(
+    15 to "15 Menit",
+    30 to "30 Menit",
+    45 to "45 Menit",
+    60 to "1 Jam (60 Menit)",
+    90 to "1.5 Jam (90 Menit)",
+    120 to "2 Jam (120 Menit)",
+    150 to "2.5 Jam (150 Menit)",
+    180 to "3 Jam (180 Menit)",
+    240 to "4 Jam (240 Menit)",
+    300 to "5 Jam (300 Menit)"
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -326,8 +347,8 @@ fun TargetScreen(
                     Text("Nama: ${target.namaTarget}")
                     Text("Durasi: ${target.targetDurasiMenit} menit")
                     Text("Periode: ${target.periode}")
-                    Text("Mulai: ${target.tanggalMulai}")
-                    Text("Selesai: ${target.tanggalSelesai}")
+                    Text("Mulai: ${DateUtils.formatToIndonesianDate(target.tanggalMulai)}")
+                    Text("Selesai: ${DateUtils.formatToIndonesianDate(target.tanggalSelesai)}")
                     Text("Status: ${target.status}")
                 }
             },
@@ -436,7 +457,7 @@ private fun TargetCard(
             Spacer(Modifier.height(6.dp))
 
             Text(
-                "${target.tanggalMulai} sampai ${target.tanggalSelesai}",
+                "${DateUtils.formatToIndonesianDate(target.tanggalMulai)} sampai ${DateUtils.formatToIndonesianDate(target.tanggalSelesai)}",
                 fontSize = 12.sp,
                 color = Color.Gray
             )
@@ -478,8 +499,8 @@ private fun TargetFormDialog(
     var nama by remember(target) {
         mutableStateOf(target?.namaTarget ?: "")
     }
-    var durasi by remember(target) {
-        mutableStateOf(target?.targetDurasiMenit?.toString() ?: "")
+    var durationMinutes by remember(target) {
+        mutableStateOf(target?.targetDurasiMenit ?: 60)
     }
     var periode by remember(target) {
         mutableStateOf(target?.periode ?: "Mingguan")
@@ -503,8 +524,102 @@ private fun TargetFormDialog(
         "Bulanan"
     )
 
+    var durationMenuExpanded by remember { mutableStateOf(false) }
     var periodeExpanded by remember { mutableStateOf(false) }
     var statusExpanded by remember { mutableStateOf(false) }
+
+    var showDatePickerMulai by remember { mutableStateOf(false) }
+    var showDatePickerSelesai by remember { mutableStateOf(false) }
+
+    val selectedDurationText = targetDurationOptions.find { it.first == durationMinutes }?.second ?: "$durationMinutes Menit"
+
+    // DatePicker for Tanggal Mulai (Minimal Hari Ini)
+    if (showDatePickerMulai) {
+        val datePickerState = rememberDatePickerState(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val todayMillis = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                        set(Calendar.HOUR_OF_DAY, 0)
+                        set(Calendar.MINUTE, 0)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }.timeInMillis
+                    return utcTimeMillis >= todayMillis
+                }
+            }
+        )
+
+        DatePickerDialog(
+            onDismissRequest = { showDatePickerMulai = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                            calendar.timeInMillis = millis
+                            tanggalMulai = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                                timeZone = TimeZone.getTimeZone("UTC")
+                            }.format(calendar.time)
+                        }
+                        showDatePickerMulai = false
+                    }
+                ) {
+                    Text("OK", color = FitGreen, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePickerMulai = false }) {
+                    Text("Batal")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    // DatePicker for Tanggal Selesai (Minimal Hari Ini)
+    if (showDatePickerSelesai) {
+        val datePickerState = rememberDatePickerState(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val todayMillis = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                        set(Calendar.HOUR_OF_DAY, 0)
+                        set(Calendar.MINUTE, 0)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }.timeInMillis
+                    return utcTimeMillis >= todayMillis
+                }
+            }
+        )
+
+        DatePickerDialog(
+            onDismissRequest = { showDatePickerSelesai = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                            calendar.timeInMillis = millis
+                            tanggalSelesai = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                                timeZone = TimeZone.getTimeZone("UTC")
+                            }.format(calendar.time)
+                        }
+                        showDatePickerSelesai = false
+                    }
+                ) {
+                    Text("OK", color = FitGreen, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePickerSelesai = false }) {
+                    Text("Batal")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -518,7 +633,8 @@ private fun TargetFormDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 520.dp),
+                    .heightIn(max = 440.dp)
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 OutlinedTextField(
@@ -529,15 +645,39 @@ private fun TargetFormDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                OutlinedTextField(
-                    value = durasi,
-                    onValueChange = {
-                        durasi = it.filter { char -> char.isDigit() }
-                    },
-                    label = { Text("Durasi target (menit)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Duration Selector Dropdown
+                Text("Durasi Target (Jam / Menit)", fontSize = 12.sp, color = Color.Gray)
+
+                Column {
+                    OutlinedButton(
+                        onClick = { durationMenuExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Timer,
+                            contentDescription = null,
+                            tint = FitGreen,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(selectedDurationText)
+                    }
+
+                    DropdownMenu(
+                        expanded = durationMenuExpanded,
+                        onDismissRequest = { durationMenuExpanded = false }
+                    ) {
+                        targetDurationOptions.forEach { (mins, labelText) ->
+                            DropdownMenuItem(
+                                text = { Text(labelText) },
+                                onClick = {
+                                    durationMinutes = mins
+                                    durationMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
 
                 ExposedDropdownMenuBox(
                     expanded = periodeExpanded,
@@ -578,21 +718,55 @@ private fun TargetFormDialog(
                     }
                 }
 
-                OutlinedTextField(
-                    value = tanggalMulai,
-                    onValueChange = { tanggalMulai = it },
-                    label = { Text("Tanggal mulai (yyyy-MM-dd)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Tanggal Mulai Picker Field
+                Column {
+                    Text("Tanggal Mulai (Minimal Hari Ini)", fontSize = 12.sp, color = Color.Gray)
+                    Spacer(Modifier.height(2.dp))
+                    OutlinedTextField(
+                        value = if (tanggalMulai.isNotBlank()) DateUtils.formatToIndonesianDate(tanggalMulai) else "",
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showDatePickerMulai = true },
+                        placeholder = { Text("Pilih tanggal mulai") },
+                        trailingIcon = {
+                            IconButton(onClick = { showDatePickerMulai = true }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CalendarToday,
+                                    contentDescription = "Pilih tanggal mulai",
+                                    tint = FitGreen
+                                )
+                            }
+                        },
+                        singleLine = true
+                    )
+                }
 
-                OutlinedTextField(
-                    value = tanggalSelesai,
-                    onValueChange = { tanggalSelesai = it },
-                    label = { Text("Tanggal selesai (yyyy-MM-dd)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Tanggal Selesai Picker Field
+                Column {
+                    Text("Tanggal Selesai (Minimal Hari Ini)", fontSize = 12.sp, color = Color.Gray)
+                    Spacer(Modifier.height(2.dp))
+                    OutlinedTextField(
+                        value = if (tanggalSelesai.isNotBlank()) DateUtils.formatToIndonesianDate(tanggalSelesai) else "",
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showDatePickerSelesai = true },
+                        placeholder = { Text("Pilih tanggal selesai") },
+                        trailingIcon = {
+                            IconButton(onClick = { showDatePickerSelesai = true }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CalendarToday,
+                                    contentDescription = "Pilih tanggal selesai",
+                                    tint = FitGreen
+                                )
+                            }
+                        },
+                        singleLine = true
+                    )
+                }
 
                 ExposedDropdownMenuBox(
                     expanded = statusExpanded,
@@ -647,18 +821,23 @@ private fun TargetFormDialog(
             Button(
                 enabled = !isLoading,
                 onClick = {
-                    val duration = durasi.toIntOrNull()
+                    val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
 
                     when {
                         nama.isBlank() ->
                             error = "Nama target wajib diisi."
 
-                        duration == null || duration <= 0 ->
-                            error = "Durasi harus lebih dari 0."
+                        durationMinutes <= 0 ->
+                            error = "Pilih durasi target yang valid."
 
-                        !isValidDate(tanggalMulai) ||
-                                !isValidDate(tanggalSelesai) ->
-                            error = "Tanggal harus berformat yyyy-MM-dd."
+                        tanggalMulai.isBlank() ->
+                            error = "Pilih tanggal mulai target."
+
+                        tanggalSelesai.isBlank() ->
+                            error = "Pilih tanggal selesai target."
+
+                        tanggalMulai < todayStr ->
+                            error = "Tanggal mulai tidak boleh di hari kemarin (minimal hari ini / besok)."
 
                         tanggalSelesai < tanggalMulai ->
                             error = "Tanggal selesai tidak boleh sebelum tanggal mulai."
@@ -668,7 +847,7 @@ private fun TargetFormDialog(
                             onSubmit(
                                 TargetRequest(
                                     namaTarget = nama.trim(),
-                                    targetDurasiMenit = duration,
+                                    targetDurasiMenit = durationMinutes,
                                     periode = periode,
                                     tanggalMulai = tanggalMulai,
                                     tanggalSelesai = tanggalSelesai,
@@ -691,13 +870,4 @@ private fun TargetFormDialog(
             }
         }
     )
-}
-
-private fun isValidDate(value: String): Boolean {
-    return try {
-        val formatter = java.time.LocalDate.parse(value)
-        formatter.toString() == value
-    } catch (e: Exception) {
-        false
-    }
 }
