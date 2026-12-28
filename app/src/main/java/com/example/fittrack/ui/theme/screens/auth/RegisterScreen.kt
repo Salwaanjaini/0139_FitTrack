@@ -1,10 +1,12 @@
-
 package com.example.fittrack.ui.screens.auth
 
+import android.util.Patterns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,8 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fittrack.viewmodel.AuthViewModel
 
-private val RegisterGreen = Color(0xFF238B65)
-private val RegisterBackground = Color(0xFFF6F8F6)
+private val FitMint = Color(0xFF10B981)
+private val FitBackground = Color(0xFFF4FBF7)
+private val TextDark = Color(0xFF1E293B)
+private val TextGray = Color(0xFF64748B)
 
 @Composable
 fun RegisterScreen(
@@ -46,38 +50,43 @@ fun RegisterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(RegisterBackground)
+            .background(FitBackground)
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 28.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = "FitTrack",
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            color = RegisterGreen
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "FitTrack",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Bold,
+                color = FitMint
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text = "🌿", fontSize = 28.sp)
+        }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "Start your fitness journey!",
-            color = Color.Gray,
+            text = "Start your fitness journey! 💪✨",
+            color = TextGray,
             fontSize = 14.sp
         )
 
         Spacer(modifier = Modifier.height(28.dp))
 
         Text(
-            text = "Create Account",
-            fontSize = 25.sp,
+            text = "Create Account 🎉",
+            fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF26352E)
+            color = TextDark
         )
 
         Text(
             text = "Buat akun untuk mulai menggunakan FitTrack",
-            color = Color.Gray,
+            color = TextGray,
             fontSize = 13.sp
         )
 
@@ -94,7 +103,7 @@ fun RegisterScreen(
             placeholder = { Text("Masukkan nama") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(16.dp)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -113,7 +122,7 @@ fun RegisterScreen(
                 keyboardType = KeyboardType.Email
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(16.dp)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -137,7 +146,7 @@ fun RegisterScreen(
                 keyboardType = KeyboardType.Password
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(16.dp)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -163,7 +172,9 @@ fun RegisterScreen(
                 ) {
                     Text(
                         if (passwordVisible) "Sembunyikan"
-                        else "Lihat"
+                        else "Lihat",
+                        color = FitMint,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             },
@@ -171,7 +182,7 @@ fun RegisterScreen(
                 keyboardType = KeyboardType.Password
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(16.dp)
         )
 
         val displayedMessage = validationMessage.ifBlank {
@@ -188,7 +199,7 @@ fun RegisterScreen(
                 ) {
                     MaterialTheme.colorScheme.error
                 } else if (state.isSuccess) {
-                    RegisterGreen
+                    FitMint
                 } else {
                     MaterialTheme.colorScheme.error
                 },
@@ -211,7 +222,7 @@ fun RegisterScreen(
                             "Semua kolom wajib diisi."
                     }
 
-                    !android.util.Patterns.EMAIL_ADDRESS
+                    !Patterns.EMAIL_ADDRESS
                         .matcher(email.trim()).matches() -> {
                         validationMessage =
                             "Format email tidak valid."
@@ -240,9 +251,9 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = RegisterGreen
+                containerColor = FitMint
             )
         ) {
             if (state.isLoading) {
@@ -267,7 +278,7 @@ fun RegisterScreen(
         ) {
             Text(
                 text = "Sudah punya akun?",
-                color = Color.Gray
+                color = TextGray
             )
 
             TextButton(
@@ -275,7 +286,7 @@ fun RegisterScreen(
             ) {
                 Text(
                     text = "Login",
-                    color = RegisterGreen,
+                    color = FitMint,
                     fontWeight = FontWeight.Bold
                 )
             }
