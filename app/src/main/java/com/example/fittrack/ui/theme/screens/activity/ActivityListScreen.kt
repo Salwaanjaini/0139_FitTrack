@@ -10,13 +10,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
@@ -46,6 +50,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -76,6 +81,18 @@ private val FitGreen = Color(0xFF238B65)
 private val FitBackground = Color(0xFFF6F8F6)
 private val LightGreenBg = Color(0xFFE8F5E9)
 
+private val durationOptions = listOf(
+    15 to "15 Menit",
+    30 to "30 Menit",
+    45 to "45 Menit",
+    60 to "1 Jam (60 Menit)",
+    90 to "1.5 Jam (90 Menit)",
+    120 to "2 Jam (120 Menit)",
+    150 to "2.5 Jam (150 Menit)",
+    180 to "3 Jam (180 Menit)",
+    240 to "4 Jam (240 Menit)"
+)
+
 @Composable
 fun ActivityListScreen(
     viewModel: ActivityViewModel,
@@ -98,8 +115,7 @@ fun ActivityListScreen(
                 val matchesQuery = searchQuery.isBlank() ||
                         sportName.contains(searchQuery, ignoreCase = true) ||
                         activity.tanggal.contains(searchQuery, ignoreCase = true) ||
-                        activity.intensitas.contains(searchQuery, ignoreCase = true) ||
-                        (activity.catatan?.contains(searchQuery, ignoreCase = true) == true)
+                        activity.intensitas.contains(searchQuery, ignoreCase = true)
 
                 val matchesSport = selectedFilterSportId == null || activity.idOlahraga == selectedFilterSportId
 
@@ -130,7 +146,7 @@ fun ActivityListScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 20.dp)
-                .padding(top = 16.dp, bottom = 80.dp)
+                .padding(top = 16.dp, bottom = 90.dp)
         ) {
             // Header
             Row(
@@ -334,7 +350,7 @@ fun ActivityListScreen(
             }
         }
 
-        // Bottom Add Activity Button
+        // Bottom Add Activity Button with Navigation Bars Padding
         Button(
             onClick = {
                 viewModel.clearMessage()
@@ -343,8 +359,9 @@ fun ActivityListScreen(
             },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
                 .fillMaxWidth()
-                .padding(20.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
                 .height(52.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = FitGreen)
@@ -502,15 +519,6 @@ private fun ActivityCard(
                 }
             }
 
-            if (!activity.catatan.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Catatan: ${activity.catatan}",
-                    fontSize = 13.sp,
-                    color = Color.DarkGray
-                )
-            }
-
             HorizontalDivider(
                 modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                 color = Color(0xFFF0F0F0)
@@ -570,27 +578,38 @@ private fun ActivityFormDialog(
         mutableStateOf(initialActivity?.tanggal ?: "")
     }
 
-    var duration by remember(initialActivity) {
-        mutableStateOf(initialActivity?.durasiMenit?.toString() ?: "")
+    var durationMinutes by remember(initialActivity) {
+        mutableStateOf(initialActivity?.durasiMenit ?: 30)
     }
 
     var intensity by remember(initialActivity) {
         mutableStateOf(initialActivity?.intensitas ?: "sedang")
     }
 
-    var note by remember(initialActivity) {
-        mutableStateOf(initialActivity?.catatan ?: "")
-    }
-
     var sportMenuExpanded by remember { mutableStateOf(false) }
+    var durationMenuExpanded by remember { mutableStateOf(false) }
     var intensityMenuExpanded by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var validationMessage by remember { mutableStateOf("") }
 
     val selectedSport = sports.find { it.idOlahraga == selectedSportId }
+    val selectedDurationText = durationOptions.find { it.first == durationMinutes }?.second ?: "$durationMinutes Menit"
 
     if (showDatePicker) {
-        val datePickerState = rememberDatePickerState()
+        val datePickerState = rememberDatePickerState(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val todayMillis = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                        set(Calendar.HOUR_OF_DAY, 0)
+                        set(Calendar.MINUTE, 0)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }.timeInMillis
+                    return utcTimeMillis >= todayMillis
+                }
+            }
+        )
+
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
@@ -628,7 +647,13 @@ private fun ActivityFormDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 400.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text("Jenis Olahraga", fontSize = 13.sp, color = Color.Gray)
 
                 Column {
@@ -655,9 +680,9 @@ private fun ActivityFormDialog(
                     }
                 }
 
-                // Date Picker Field
+                // Date Picker Field (Minimal Hari Ini / Besok)
                 Column {
-                    Text("Tanggal", fontSize = 13.sp, color = Color.Gray)
+                    Text("Tanggal (Minimal Hari Ini)", fontSize = 13.sp, color = Color.Gray)
                     Spacer(modifier = Modifier.height(4.dp))
                     OutlinedTextField(
                         value = if (date.isNotBlank()) DateUtils.formatToIndonesianDate(date) else "",
@@ -666,7 +691,7 @@ private fun ActivityFormDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { showDatePicker = true },
-                        placeholder = { Text("Pilih tanggal") },
+                        placeholder = { Text("Pilih tanggal (Hari ini / Besok)") },
                         trailingIcon = {
                             IconButton(onClick = { showDatePicker = true }) {
                                 Icon(
@@ -680,21 +705,39 @@ private fun ActivityFormDialog(
                     )
                 }
 
-                OutlinedTextField(
-                    value = duration,
-                    onValueChange = { duration = it.filter(Char::isDigit) },
-                    label = { Text("Durasi (menit)") },
-                    placeholder = { Text("30") },
-                    trailingIcon = {
+                // Duration Picker (Pilih Jam / Menit)
+                Text("Durasi Waktu / Jam", fontSize = 13.sp, color = Color.Gray)
+
+                Column {
+                    OutlinedButton(
+                        onClick = { durationMenuExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Icon(
                             imageVector = Icons.Outlined.Timer,
                             contentDescription = null,
-                            tint = FitGreen
+                            tint = FitGreen,
+                            modifier = Modifier.size(18.dp)
                         )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(selectedDurationText)
+                    }
+
+                    DropdownMenu(
+                        expanded = durationMenuExpanded,
+                        onDismissRequest = { durationMenuExpanded = false }
+                    ) {
+                        durationOptions.forEach { (mins, labelText) ->
+                            DropdownMenuItem(
+                                text = { Text(labelText) },
+                                onClick = {
+                                    durationMinutes = mins
+                                    durationMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
 
                 Text("Intensitas", fontSize = 13.sp, color = Color.Gray)
 
@@ -722,14 +765,6 @@ private fun ActivityFormDialog(
                     }
                 }
 
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text("Catatan (opsional)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 2
-                )
-
                 if (validationMessage.isNotBlank()) {
                     Text(
                         text = validationMessage,
@@ -743,12 +778,13 @@ private fun ActivityFormDialog(
             TextButton(
                 enabled = !isLoading,
                 onClick = {
-                    val parsedDuration = duration.toIntOrNull()
+                    val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
 
                     validationMessage = when {
                         selectedSportId == null -> "Pilih jenis olahraga."
                         date.isBlank() || !date.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) -> "Pilih tanggal yang valid."
-                        parsedDuration == null || parsedDuration <= 0 -> "Durasi harus lebih dari 0 menit."
+                        date < todayStr -> "Tanggal tidak boleh di hari kemarin (minimal hari ini / besok)."
+                        durationMinutes <= 0 -> "Pilih durasi waktu yang valid."
                         else -> ""
                     }
 
@@ -757,9 +793,9 @@ private fun ActivityFormDialog(
                             ActivityRequest(
                                 idOlahraga = selectedSportId!!,
                                 tanggal = date,
-                                durasiMenit = parsedDuration!!,
+                                durasiMenit = durationMinutes,
                                 intensitas = intensity,
-                                catatan = note
+                                catatan = ""
                             )
                         )
                     }
@@ -805,7 +841,6 @@ private fun ActivityDetailDialog(
                 Text("Tanggal: ${DateUtils.formatToIndonesianDate(activity.tanggal)}")
                 Text("Durasi: ${activity.durasiMenit} menit")
                 Text("Intensitas: ${activity.intensitas.replaceFirstChar { it.uppercase() }}")
-                Text("Catatan: ${activity.catatan ?: "-"}")
             }
         },
         confirmButton = {
