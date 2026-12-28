@@ -304,3 +304,33 @@ Aktivitas yang Dilakukan
 
 **Hasil Pengembangan**
 Struktur implementasi fitur Profil Pengguna telah dibuat dan dihubungkan dengan endpoint backend untuk pembaruan informasi akun serta pengelolaan foto profil. Pengujian fungsional dan verifikasi Build untuk fitur ini masih perlu dilakukan.
+
+
+### 10. Pengembangan Dashboard Admin dan Dashboard User
+**Tanggal: 28 Desember 2026**
+
+**Status: Pengembangan antarmuka dan penyesuaian hak akses**
+
+Aktivitas yang Dilakukan
+- Mengembangkan konsep tampilan Dashboard Admin dan Dashboard User menggunakan Jetpack Compose.
+- Memisahkan kebutuhan dashboard berdasarkan role:
+  - Admin: mengelola kategori olahraga, data olahraga, dan data pengguna.
+  - User: mengelola aktivitas, jadwal, target, riwayat, statistik, dan profil pribadi.
+- Menyusun tampilan Dashboard Admin yang memuat ringkasan sistem serta menu pengelolaan kategori olahraga, data olahraga, dan pengguna.
+- Menyusun tampilan Dashboard User yang memuat ringkasan aktivitas dan durasi olahraga serta menu pencatatan aktivitas, jadwal, target, statistik, riwayat, dan profil.
+- Memperjelas perbedaan antara halaman Profil Admin dan Kelola Pengguna:
+  - Profil Admin menampilkan informasi akun admin yang sedang login.
+  - Kelola Pengguna direncanakan menampilkan daftar seluruh akun yang terdaftar, termasuk nama, email, dan role pengguna.
+- Meninjau kebutuhan pengelolaan akun dari sisi admin agar data pengguna diambil dari database, bukan hanya menampilkan akun admin yang sedang login.
+Evaluasi Data Dashboard User
+- Menemukan bahwa ringkasan aktivitas dan durasi pada Dashboard User masih menampilkan angka meskipun akun yang baru dibuat belum memiliki aktivitas.
+- Mengidentifikasi perlunya memastikan data aktivitas yang digunakan untuk menghitung ringkasan berasal dari akun yang sedang login.
+- Menetapkan perilaku yang diharapkan: akun baru tanpa catatan aktivitas menampilkan total aktivitas 0 dan durasi 0 menit.
+- Perhitungan ringkasan harus menggunakan data aktivitas milik pengguna terkait dan tidak mencampurkan data antar akun.
+Penyesuaian Konfigurasi Gradle
+- Meninjau konfigurasi settings.gradle.kts, build.gradle.kts, app/build.gradle.kts, libs.versions.toml, dan gradle-wrapper.properties.
+- Merapikan deklarasi dependency melalui Version Catalog agar pemanggilan alias dependency lebih konsisten.
+- Melakukan pemeriksaan terhadap konfigurasi Compose, Navigation Compose, Kotlin, Android Gradle Plugin, dan Java compatibility.
+- Proses Gradle Sync mengalami kegagalan karena koneksi timeout ketika mengunduh distribusi Gradle 9.3.1 dari services.gradle.org.
+Hasil dan Catatan Pengembangan
+Pemisahan kebutuhan Dashboard Admin dan Dashboard User serta rancangan pengelolaan pengguna telah diperjelas. Evaluasi juga menemukan bahwa ringkasan aktivitas pada Dashboard User perlu dipastikan menggunakan data berdasarkan akun yang sedang login.
