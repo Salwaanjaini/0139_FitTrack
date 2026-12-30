@@ -9,13 +9,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.fittrack.data.model.ScheduleItem
 import com.example.fittrack.data.model.ScheduleRequest
 import com.example.fittrack.data.model.SportItem
+import com.example.fittrack.data.model.defaultMasterSports
 import com.example.fittrack.data.repository.ScheduleRepository
 import kotlinx.coroutines.launch
 
 data class ScheduleUiState(
     val isLoading: Boolean = false,
     val schedules: List<ScheduleItem> = emptyList(),
-    val sports: List<SportItem> = emptyList(),
+    val sports: List<SportItem> = defaultMasterSports,
     val selectedSchedule: ScheduleItem? = null,
     val message: String = "",
     val isSuccess: Boolean = false
@@ -50,8 +51,18 @@ class ScheduleViewModel(application: Application) :
     }
 
     private suspend fun refreshLists() {
-        val schedules = repository.getSchedules()
-        val sports = repository.getSports()
+        val schedules = try {
+            repository.getSchedules()
+        } catch (_: Exception) {
+            emptyList()
+        }
+
+        val sports = try {
+            val fetched = repository.getSports()
+            if (fetched.isNotEmpty()) fetched else defaultMasterSports
+        } catch (_: Exception) {
+            defaultMasterSports
+        }
 
         uiState = uiState.copy(
             schedules = schedules,
