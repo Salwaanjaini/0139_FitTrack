@@ -10,13 +10,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.DirectionsBike
@@ -50,6 +54,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -113,7 +118,7 @@ fun ScheduleScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 20.dp)
-                .padding(top = 16.dp, bottom = 80.dp)
+                .padding(top = 16.dp, bottom = 90.dp)
         ) {
             // Header
             Row(
@@ -152,7 +157,7 @@ fun ScheduleScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CalendarToday,
+                        imageVector = Icons.Outlined.EventAvailable,
                         contentDescription = null,
                         tint = FitGreen,
                         modifier = Modifier.size(20.dp)
@@ -162,31 +167,22 @@ fun ScheduleScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = "Jadwal Minggu Ini",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1A1A1A)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Summary Banner Card
+            // Banner Total Jadwal
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = FitGreen)
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.EventAvailable,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp)
+                        Text(
+                            text = "Rencana Latihan",
+                            fontSize = 14.sp,
+                            color = Color.White.copy(alpha = 0.8f)
                         )
                         Text(
                             text = "${state.schedules.size.toString().padStart(2, '0')} Jadwal Olahraga",
@@ -320,7 +316,7 @@ fun ScheduleScreen(
             }
         }
 
-        // Bottom Add Schedule Button
+        // Bottom Add Schedule Button with Navigation Bars Padding
         Button(
             onClick = {
                 viewModel.clearMessage()
@@ -329,8 +325,9 @@ fun ScheduleScreen(
             },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
                 .fillMaxWidth()
-                .padding(20.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
                 .height(52.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = FitGreen)
@@ -373,32 +370,10 @@ fun ScheduleScreen(
             it.idOlahraga == schedule.idOlahraga
         }?.namaOlahraga ?: "Olahraga #${schedule.idOlahraga}"
 
-        AlertDialog(
-            onDismissRequest = viewModel::clearDetail,
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.Visibility,
-                        contentDescription = null,
-                        tint = FitGreen
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Detail Jadwal")
-                }
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Olahraga: $sportName", fontWeight = FontWeight.Bold)
-                    Text("Tanggal: ${DateUtils.formatToIndonesianDate(schedule.tanggal)}")
-                    Text("Waktu: ${DateUtils.formatTimeWithWib(schedule.waktu)}")
-                    Text("Status: ${schedule.status.replaceFirstChar { it.uppercase() }}")
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = viewModel::clearDetail) {
-                    Text("Tutup", color = FitGreen)
-                }
-            }
+        ScheduleDetailDialog(
+            schedule = schedule,
+            sportName = sportName,
+            onDismiss = viewModel::clearDetail
         )
     }
 
@@ -434,19 +409,19 @@ private fun ScheduleCard(
     onDelete: () -> Unit,
     onChangeStatus: (String) -> Unit
 ) {
-    var statusMenu by remember { mutableStateOf(false) }
-
     val statusBg = when (schedule.status.lowercase()) {
-        "terjadwal" -> Color(0xFFE8F5E9)
-        "selesai" -> Color(0xFFE3F2FD)
-        else -> Color(0xFFFFEBEE)
+        "selesai" -> LightGreenBg
+        "dibatalkan" -> Color(0xFFFFEBEE)
+        else -> Color(0xFFFFF8E1)
     }
 
     val statusTextColor = when (schedule.status.lowercase()) {
-        "terjadwal" -> FitGreen
-        "selesai" -> Color(0xFF1976D2)
-        else -> Color(0xFFD32F2F)
+        "selesai" -> FitGreen
+        "dibatalkan" -> Color(0xFFE53935)
+        else -> Color(0xFFF57F17)
     }
+
+    var statusMenu by remember { mutableStateOf(false) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -562,7 +537,7 @@ private fun ScheduleCard(
                 color = Color(0xFFF0F0F0)
             )
 
-            // Action Icons Row (View, Edit, Delete matching screenshot 5 & 6)
+            // Action Icons Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -632,7 +607,20 @@ private fun ScheduleFormDialog(
     val selectedSport = sports.find { it.idOlahraga == selectedSportId }
 
     if (showDatePicker) {
-        val datePickerState = rememberDatePickerState()
+        val datePickerState = rememberDatePickerState(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val todayMillis = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                        set(Calendar.HOUR_OF_DAY, 0)
+                        set(Calendar.MINUTE, 0)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }.timeInMillis
+                    return utcTimeMillis >= todayMillis
+                }
+            }
+        )
+
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
@@ -641,8 +629,6 @@ private fun ScheduleFormDialog(
                         datePickerState.selectedDateMillis?.let { millis ->
                             val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
                             calendar.timeInMillis = millis
-                            val sdf = SimpleDateFormat("yyyy-MM-DD", Locale.US)
-                            sdf.timeZone = TimeZone.getTimeZone("UTC")
                             date = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
                                 timeZone = TimeZone.getTimeZone("UTC")
                             }.format(calendar.time)
@@ -672,7 +658,13 @@ private fun ScheduleFormDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text("Jenis Olahraga", fontSize = 13.sp, color = Color.Gray)
 
                 Column {
@@ -699,9 +691,9 @@ private fun ScheduleFormDialog(
                     }
                 }
 
-                // Date Picker Field
+                // Date Picker Field (Minimal Hari Ini)
                 Column {
-                    Text("Tanggal", fontSize = 13.sp, color = Color.Gray)
+                    Text("Tanggal (Minimal Hari Ini)", fontSize = 13.sp, color = Color.Gray)
                     Spacer(modifier = Modifier.height(4.dp))
                     OutlinedTextField(
                         value = if (date.isNotBlank()) DateUtils.formatToIndonesianDate(date) else "",
@@ -710,7 +702,7 @@ private fun ScheduleFormDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { showDatePicker = true },
-                        placeholder = { Text("Pilih tanggal") },
+                        placeholder = { Text("Pilih tanggal (Hari ini / Besok)") },
                         trailingIcon = {
                             IconButton(onClick = { showDatePicker = true }) {
                                 Icon(
@@ -783,10 +775,12 @@ private fun ScheduleFormDialog(
                 onClick = {
                     val validDate = date.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))
                     val validTime = time.matches(Regex("([01]\\d|2[0-3]):[0-5]\\d"))
+                    val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
 
                     errorMessage = when {
                         selectedSportId == null -> "Pilih jenis olahraga."
                         !validDate -> "Pilih tanggal yang valid."
+                        date < todayStr -> "Tanggal tidak boleh di hari kemarin (minimal hari ini / besok)."
                         !validTime -> "Waktu harus berformat HH:mm."
                         else -> ""
                     }
@@ -813,6 +807,41 @@ private fun ScheduleFormDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text("Batal")
+            }
+        }
+    )
+}
+
+@Composable
+private fun ScheduleDetailDialog(
+    schedule: ScheduleItem,
+    sportName: String,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.Visibility,
+                    contentDescription = null,
+                    tint = FitGreen
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Detail Jadwal")
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Olahraga: $sportName", fontWeight = FontWeight.Bold)
+                Text("Tanggal: ${DateUtils.formatToIndonesianDate(schedule.tanggal)}")
+                Text("Waktu: ${DateUtils.formatTimeWithWib(schedule.waktu)}")
+                Text("Status: ${schedule.status.replaceFirstChar { it.uppercase() }}")
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Tutup", color = FitGreen)
             }
         }
     )
