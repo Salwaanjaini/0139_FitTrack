@@ -2,12 +2,20 @@ package com.example.fittrack.ui.screens.auth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Mail
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -17,10 +25,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fittrack.viewmodel.AuthViewModel
 
-private val FitMint = Color(0xFF10B981)
-private val FitBackground = Color(0xFFF4FBF7)
-private val TextDark = Color(0xFF1E293B)
-private val TextGray = Color(0xFF64748B)
+private val SportGreen = Color(0xFF174C3C)
+private val SportMint = Color(0xFF26966F)
+private val SportBackground = Color(0xFFF5F8F6)
+private val SportLight = Color(0xFFE8F5EE)
+private val SportText = Color(0xFF1E293B)
+private val SportGray = Color(0xFF718096)
+private val SportGold = Color(0xFFF2B84B)
 
 @Composable
 fun LoginScreen(
@@ -43,108 +54,175 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(FitBackground)
-            .padding(horizontal = 28.dp),
+            .background(SportBackground)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(horizontal = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "FitTrack",
-                fontSize = 38.sp,
-                fontWeight = FontWeight.Bold,
-                color = FitMint
+        // Logo
+        Box(
+            modifier = Modifier
+                .size(76.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(SportGreen),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.FitnessCenter,
+                contentDescription = "FitTrack",
+                tint = Color.White,
+                modifier = Modifier.size(38.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(text = "🌿", fontSize = 30.sp)
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(Modifier.height(14.dp))
 
         Text(
-            text = "Your daily fitness companion ✨",
-            color = TextGray,
-            fontSize = 14.sp
-        )
-
-        Spacer(modifier = Modifier.height(36.dp))
-
-        Text(
-            text = "Welcome Back! 👋",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextDark
+            text = "FitTrack",
+            fontSize = 34.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = SportGreen
         )
 
         Text(
-            text = "Login untuk melanjutkan aktivitas sehatmu",
-            color = TextGray,
-            fontSize = 13.sp
+            text = "MOVE BETTER. LIVE HEALTHIER.",
+            fontSize = 11.sp,
+            letterSpacing = 2.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = SportMint
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(Modifier.height(38.dp))
 
+        // Welcome
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Text(
+                text = "Selamat Datang Kembali!",
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
+                color = SportText
+            )
+
+            Spacer(Modifier.height(6.dp))
+
+            Text(
+                text = "Masuk dan lanjutkan perjalanan sehatmu.",
+                fontSize = 13.sp,
+                color = SportGray
+            )
+        }
+
+        Spacer(Modifier.height(26.dp))
+
+        // Email
         OutlinedTextField(
             value = email,
             onValueChange = {
                 email = it
                 authViewModel.resetState()
             },
+            modifier = Modifier.fillMaxWidth(),
             label = { Text("Email") },
             placeholder = { Text("Masukkan email") },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Mail,
+                    contentDescription = null,
+                    tint = SportMint
+                )
+            },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email
             ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(15.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = SportMint,
+                unfocusedBorderColor = Color(0xFFD8E3DC),
+                focusedLabelColor = SportMint,
+                cursorColor = SportMint
+            )
         )
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(Modifier.height(15.dp))
 
+        // Password
         OutlinedTextField(
             value = password,
             onValueChange = {
                 password = it
                 authViewModel.resetState()
             },
+            modifier = Modifier.fillMaxWidth(),
             label = { Text("Password") },
             placeholder = { Text("Masukkan password") },
-            singleLine = true,
-            visualTransformation = if (passwordVisible)
-                VisualTransformation.None
-            else PasswordVisualTransformation(),
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = SportMint
+                )
+            },
             trailingIcon = {
-                TextButton(
-                    onClick = { passwordVisible = !passwordVisible }
+                IconButton(
+                    onClick = {
+                        passwordVisible = !passwordVisible
+                    }
                 ) {
-                    Text(
-                        if (passwordVisible) "Sembunyikan" else "Lihat",
-                        color = FitMint,
-                        fontWeight = FontWeight.Bold
+                    Icon(
+                        imageVector = if (passwordVisible) {
+                            Icons.Default.VisibilityOff
+                        } else {
+                            Icons.Default.Visibility
+                        },
+                        contentDescription = "Tampilkan password",
+                        tint = SportGray
                     )
                 }
             },
+            visualTransformation = if (passwordVisible) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
+            singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
             ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(15.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = SportMint,
+                unfocusedBorderColor = Color(0xFFD8E3DC),
+                focusedLabelColor = SportMint,
+                cursorColor = SportMint
+            )
         )
 
+        // Login message
         if (state.message.isNotBlank()) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(Modifier.height(12.dp))
 
             Text(
                 text = state.message,
-                color = if (state.isSuccess) FitMint
-                else MaterialTheme.colorScheme.error,
-                fontSize = 13.sp
+                color = if (state.isSuccess) {
+                    SportMint
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+                fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(Modifier.height(24.dp))
 
+        // Login button
         Button(
             onClick = {
                 authViewModel.login(email, password)
@@ -153,9 +231,10 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(15.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = FitMint
+                containerColor = SportGreen,
+                disabledContainerColor = SportGray
             )
         ) {
             if (state.isLoading) {
@@ -166,30 +245,64 @@ fun LoginScreen(
                 )
             } else {
                 Text(
-                    text = "Login",
+                    text = "Masuk",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
+                )
+
+                Spacer(Modifier.width(9.dp))
+
+                Icon(
+                    imageVector = Icons.Default.FitnessCenter,
+                    contentDescription = null,
+                    modifier = Modifier.size(19.dp)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(22.dp))
 
+        // Register navigation
         Row(
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
             Text(
                 text = "Belum punya akun?",
-                color = TextGray
+                color = SportGray,
+                fontSize = 13.sp
             )
 
             TextButton(onClick = onNavigateRegister) {
                 Text(
-                    text = "Daftar sekarang ✨",
-                    color = FitMint,
-                    fontWeight = FontWeight.Bold
+                    text = "Daftar sekarang",
+                    color = SportMint,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
                 )
             }
+        }
+
+        Spacer(Modifier.height(28.dp))
+
+        // Footer
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(SportGold)
+            )
+
+            Spacer(Modifier.width(7.dp))
+
+            Text(
+                text = "Small steps. Stronger every day.",
+                color = SportGray,
+                fontSize = 11.sp
+            )
         }
     }
 }
