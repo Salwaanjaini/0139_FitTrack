@@ -13,6 +13,10 @@ import com.example.fittrack.data.model.TargetItem
 import com.example.fittrack.data.model.TargetRequest
 import com.example.fittrack.data.model.UpdateProfileRequest
 import com.example.fittrack.data.model.User
+import com.example.fittrack.data.model.CategoryItem
+import com.example.fittrack.data.model.CategoryRequest
+import com.example.fittrack.data.model.SportRequest
+import com.example.fittrack.data.model.HistoryItem
 
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -52,6 +56,57 @@ interface ApiService {
     suspend fun getSports(
         @Header("Authorization") token: String
     ): ApiResponse<List<SportItem>>
+
+    // RIWAYAT AKTIVITAS
+    @GET("riwayat")
+    suspend fun getHistory(
+        @Header("Authorization") token: String
+    ): ApiResponse<List<HistoryItem>>
+
+    // MASTER KATEGORI OLAHRAGA
+    @GET("kategori")
+    suspend fun getCategories(
+        @Header("Authorization") token: String
+    ): ApiResponse<List<CategoryItem>>
+
+    @POST("kategori")
+    suspend fun createCategory(
+        @Header("Authorization") token: String,
+        @Body request: CategoryRequest
+    ): ApiResponse<CategoryItem>
+
+    @PUT("kategori/{id}")
+    suspend fun updateCategory(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: CategoryRequest
+    ): ApiResponse<CategoryItem>
+
+    @DELETE("kategori/{id}")
+    suspend fun deleteCategory(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): ApiResponse<Any?>
+
+    // MASTER DATA OLAHRAGA
+    @POST("olahraga")
+    suspend fun createSport(
+        @Header("Authorization") token: String,
+        @Body request: SportRequest
+    ): ApiResponse<SportItem>
+
+    @PUT("olahraga/{id}")
+    suspend fun updateSport(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: SportRequest
+    ): ApiResponse<SportItem>
+
+    @DELETE("olahraga/{id}")
+    suspend fun deleteSport(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): ApiResponse<Any?>
 
     // AKTIVITAS
     @GET("aktivitas")
