@@ -304,3 +304,107 @@ Aktivitas yang Dilakukan
 
 **Hasil Pengembangan**
 Struktur implementasi fitur Profil Pengguna telah dibuat dan dihubungkan dengan endpoint backend untuk pembaruan informasi akun serta pengelolaan foto profil. Pengujian fungsional dan verifikasi Build untuk fitur ini masih perlu dilakukan.
+
+---
+
+### 10. Penyempurnaan Dashboard User dan Integrasi Statistik
+
+**Tanggal: 30 Desember 2026**
+
+**Status: Implementasi selesai**
+
+#### Aktivitas yang Dilakukan
+
+- Menyempurnakan `HomeScreen.kt` sebagai halaman Dashboard User menggunakan Kotlin dan Jetpack Compose.
+- Mengintegrasikan `ActivityViewModel` untuk mengambil dan mengolah data aktivitas olahraga pengguna.
+- Mengintegrasikan `TargetViewModel` untuk mengambil data target olahraga pengguna.
+- Mempertahankan desain antarmuka Dashboard User yang terdiri dari beberapa bagian utama:
+  - Header FITTRACK dan akses menuju Profil Pengguna.
+  - Sapaan pengguna dan informasi tanggal.
+  - Kartu utama untuk memulai pencatatan aktivitas.
+  - Daily Summary.
+  - Your Progress.
+  - Activity Statistics.
+  - Weekly Progress.
+  - Target Progress.
+  - Explore FitTrack.
+  - Recommended For You.
+  - Tombol Logout.
+
+#### Pengembangan Dashboard dan Perhitungan Data
+
+1. **Daily Summary** — Menampilkan jumlah aktivitas, total durasi, dan rata-rata durasi olahraga yang dilakukan pada hari berjalan.
+
+2. **Your Progress** — Menampilkan total seluruh aktivitas yang tercatat, akumulasi durasi olahraga, dan rata-rata durasi setiap aktivitas.
+
+3. **Activity Statistics** — Menambahkan filter periode Harian, Mingguan, dan Bulanan untuk menampilkan jumlah aktivitas, total durasi, serta rata-rata durasi berdasarkan periode yang dipilih.
+
+4. **Weekly Progress** — Menampilkan visualisasi durasi olahraga selama tujuh hari dalam satu minggu menggunakan grafik batang sederhana.
+
+5. **Target Progress** — Mengintegrasikan data target dengan riwayat aktivitas untuk menghitung akumulasi durasi olahraga dalam rentang tanggal mulai dan tanggal selesai target. Persentase pencapaian ditampilkan melalui indikator progres.
+
+6. **Recommended For You** — Mengembangkan rekomendasi olahraga berdasarkan frekuensi aktivitas yang pernah dilakukan pengguna. Olahraga dengan jumlah aktivitas lebih tinggi diprioritaskan dalam daftar rekomendasi.
+
+#### Integrasi Navigasi
+
+- Mengintegrasikan `TargetViewModel` ke dalam `HomeScreen.kt` melalui shared ViewModel pada `NavGraph.kt`.
+- Memperbarui pemanggilan `HomeScreen` agar menerima `ActivityViewModel` dan `TargetViewModel`.
+- Mempertahankan seluruh navigasi menuju halaman Aktivitas, Jadwal, Target, Statistik, Riwayat, dan Profil.
+- Mempertahankan pemisahan Dashboard Admin dan Dashboard User berdasarkan role pengguna.
+- Mempertahankan konfirmasi sebelum pengguna melakukan Logout.
+
+#### Hasil Pengembangan
+
+Dashboard User berhasil disempurnakan dengan integrasi data aktivitas dan target olahraga. Informasi perkembangan pengguna kini ditampilkan melalui ringkasan aktivitas harian, progres keseluruhan, statistik berdasarkan periode, visualisasi aktivitas mingguan, serta pencapaian target olahraga.
+
+Fitur rekomendasi olahraga juga telah ditambahkan dengan memanfaatkan riwayat aktivitas pengguna. Seluruh komponen dashboard terhubung dengan struktur navigasi aplikasi FitTrack.
+
+---
+
+## 11. Penyelesaian Pengembangan Aplikasi
+
+**Tanggal: 30 Desember 2026**
+
+**Status: Tahap pengembangan fitur utama selesai**
+
+#### Hasil Akhir Pengembangan
+
+Setelah melalui tahapan analisis kebutuhan, perancangan database, pengembangan backend, implementasi antarmuka, dan integrasi REST API, aplikasi FitTrack telah memiliki fitur utama berikut:
+
+**A. Fitur Admin**
+- Autentikasi Admin.
+- Dashboard Admin.
+- Pengelolaan kategori olahraga.
+- Pengelolaan data olahraga.
+- Pengelolaan data pengguna.
+- Profil Admin.
+
+**B. Fitur User**
+- Registrasi dan Login.
+- Dashboard User.
+- Pencatatan dan pengelolaan aktivitas olahraga.
+- Pengelolaan jadwal olahraga.
+- Pengelolaan target olahraga.
+- Riwayat aktivitas olahraga.
+- Statistik perkembangan olahraga.
+- Profil Pengguna.
+- Ringkasan aktivitas harian.
+- Progres keseluruhan aktivitas.
+- Statistik harian, mingguan, dan bulanan pada dashboard.
+- Visualisasi progres aktivitas mingguan.
+- Pemantauan pencapaian target olahraga.
+- Rekomendasi olahraga berdasarkan riwayat aktivitas.
+
+#### Arsitektur Aplikasi
+
+Pengembangan aplikasi menggunakan arsitektur MVVM dengan pembagian tanggung jawab sebagai berikut:
+
+- **Model:** Mendefinisikan struktur data yang digunakan aplikasi.
+- **Repository:** Menangani komunikasi dan pertukaran data dengan REST API.
+- **ViewModel:** Mengelola state aplikasi, proses pemuatan data, dan logika pengolahan data.
+- **UI / Screen:** Menampilkan antarmuka menggunakan Jetpack Compose.
+- **Navigation:** Mengatur perpindahan halaman menggunakan Navigation Compose.
+
+#### Penutup
+
+Aplikasi FitTrack dikembangkan sebagai aplikasi manajemen dan pemantauan aktivitas fisik serta olahraga harian berbasis Android. Pengembangan ini mengintegrasikan teknologi Kotlin, Jetpack Compose, MVVM, Retrofit, Node.js, Express.js, dan MySQL untuk menyediakan sistem pencatatan serta pemantauan aktivitas olahraga secara terstruktur.
