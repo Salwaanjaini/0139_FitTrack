@@ -53,6 +53,17 @@ data class SportItem(
     val status: String?
 )
 
+val defaultMasterSports = listOf(
+    SportItem(1, 1, "Bersepeda", "Olahraga sepeda", "aktif"),
+    SportItem(2, 1, "Lari (Running)", "Olahraga lari", "aktif"),
+    SportItem(3, 1, "Renang", "Olahraga renang", "aktif"),
+    SportItem(4, 2, "Yoga", "Olahraga yoga", "aktif"),
+    SportItem(5, 2, "Gym / Weight Training", "Latihan beban", "aktif"),
+    SportItem(6, 3, "Basket", "Olahraga basket", "aktif"),
+    SportItem(7, 3, "Futsal", "Olahraga futsal", "aktif"),
+    SportItem(8, 2, "Jalan Santai", "Jalan kaki santai", "aktif")
+)
+
 data class ActivityRequest(
     @SerializedName("id_olahraga")
     val idOlahraga: Int,
