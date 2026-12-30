@@ -1,11 +1,9 @@
 package com.example.fittrack.data.repository
 
 import android.content.Context
-import com.example.fittrack.data.model.ProfilePhotoData
 import com.example.fittrack.data.model.UpdateProfileRequest
 import com.example.fittrack.data.model.User
 import com.example.fittrack.data.remote.RetrofitClient
-import okhttp3.MultipartBody
 
 class ProfileRepository(context: Context) {
 
@@ -47,26 +45,13 @@ class ProfileRepository(context: Context) {
         return response.data
     }
 
-    suspend fun uploadPhoto(
-        foto: MultipartBody.Part
-    ): ProfilePhotoData {
-        val response = api.uploadProfilePhoto(
-            getAuthorization(),
-            foto
-        )
+    suspend fun getUsers(): List<User> {
+        val response = api.getUsers(getAuthorization())
 
         if (!response.success) {
             throw Exception(response.message)
         }
 
         return response.data
-    }
-
-    suspend fun deletePhoto() {
-        val response = api.deleteProfilePhoto(getAuthorization())
-
-        if (!response.success) {
-            throw Exception(response.message)
-        }
     }
 }
